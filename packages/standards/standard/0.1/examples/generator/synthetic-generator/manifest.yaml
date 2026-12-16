@@ -1,0 +1,22 @@
+manifest_version: "1"
+standard: "0.1"
+id: synthetic-generator
+kind: generator
+version: 0.1.0
+license: LicenseRef-demolab-eval
+description: 소재 조건 파라미터로 가상 사이클 레코드를 만든다
+interface:
+  input:
+    description: 소재 조건 파라미터
+    fields:
+      - { name: material, description: 소재 강종, config: { kind: cat, codelist: material-class } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+  output:
+    description: 가상 사이클 레코드 1건
+    fields:
+      - { name: cycle, description: 채널별 시계열 참조, config: { kind: ref, count: 8 } }
+run: { build: Dockerfile, port: 8080 }
+examples: [ { input: examples/spcc.input.json } ]
+domain:
+  role: synthesis              # generator 는 function 과 같은 모양이고 역할은 synthesis 다
+  process: [eddy-current-inspection]

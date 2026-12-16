@@ -1,0 +1,61 @@
+{
+  "standardVersion": "v0.1-draft",
+  "baseUri": "https://standards.rtm.ai/alppuri/v0.1-draft/",
+  "comment": "$id 는 식별자이지 다운로드 주소가 아니다. 검증기는 이 목록으로 전 스키마를 로컬 등록한 뒤 컴파일하고, 원격 조회는 하지 않는다.",
+  "schemas": [
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/common/product.schema.json",
+      "path": "common/product.schema.json",
+      "typeName": "Product",
+      "kind": "common"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/common/io-schema.schema.json",
+      "path": "common/io-schema.schema.json",
+      "typeName": "IoSchema",
+      "kind": "common"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/common/model-body.schema.json",
+      "path": "common/model-body.schema.json",
+      "typeName": "ModelBody",
+      "kind": "common"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/model-manifest.schema.json",
+      "path": "model-manifest.schema.json",
+      "typeName": "ModelManifest",
+      "kind": "declaration"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/module-manifest.schema.json",
+      "path": "module-manifest.schema.json",
+      "typeName": "ModuleManifest",
+      "kind": "declaration"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/envelope.schema.json",
+      "path": "envelope.schema.json",
+      "typeName": "Envelope",
+      "kind": "declaration"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/function-declaration.schema.json",
+      "path": "function-declaration.schema.json",
+      "typeName": "FunctionDeclaration",
+      "kind": "declaration"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/manifest-v0.schema.json",
+      "path": "manifest-v0.schema.json",
+      "typeName": "ManifestV0",
+      "kind": "declaration"
+    },
+    {
+      "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/manifest-v1.schema.json",
+      "path": "manifest-v1.schema.json",
+      "typeName": "ManifestV1",
+      "kind": "declaration"
+    }
+  ]
+}

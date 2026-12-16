@@ -1,0 +1,32 @@
+id: process-type
+title: 공정 유형
+description: 산출물이 다루는 제조 공정. "공통 수준 경계"의 공정 축이다
+values:
+  - id: eddy-current-inspection
+    name: 와전류 검사
+    since: '0.1'
+    description: '코일에 교류를 흘려 금속에 유도한 와전류의 응답(임피던스 X, Y 성분)으로 결함이나 물성을 비파괴로 재는 검사 공정. 예: 강판 코일의 물성 예측과 양불 판정(표본 전부)'
+  - id: press-forming
+    name: 프레스 성형
+    since: '0.1'
+    description: '금형과 프레스로 판재를 눌러 원하는 모양으로 만드는 공정. 블랭킹, 드로잉, 굽힘을 함께 가리킨다'
+  - id: spot-welding
+    name: 점 용접
+    since: '0.1'
+    description: '겹친 두 판재를 전극으로 누르고 전류를 흘려 저항열로 한 점씩 붙이는 저항 용접 공정'
+  - id: rolling
+    name: 압연
+    since: '0.1'
+    description: '회전하는 롤 사이로 금속을 통과시켜 두께를 줄이거나 단면을 바꾸는 공정. 열간 압연과 냉간 압연을 함께 가리킨다'
+  - id: heat-treatment
+    name: 열처리
+    since: '0.1'
+    description: '가열과 냉각 조건을 제어해 금속의 조직과 기계적 성질을 바꾸는 공정. 담금질, 뜨임, 풀림을 함께 가리킨다'
+  - id: casting
+    name: 주조
+    since: '0.1'
+    description: '녹인 금속을 주형에 부어 굳혀 모양을 만드는 공정'
+  - id: machining
+    name: 절삭 가공
+    since: '0.1'
+    description: '공구로 소재를 깎아 치수와 형상을 만드는 공정. 선삭, 밀링, 드릴링을 함께 가리킨다'

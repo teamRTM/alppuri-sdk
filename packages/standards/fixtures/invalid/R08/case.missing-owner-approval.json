@@ -1,0 +1,12 @@
+{
+  "case": "R08-missing-owner-approval",
+  "ruleId": "R08",
+  "descriptionKo": "원천 데이터 업로드에 권리자 승인 기록이 없다.",
+  "expectedFinding": "승인 증빙 없음: 등재 요청에 대응하는 승인 이력 0건",
+  "serverContext": {
+    "repo": "altim/press-raw-2026-08",
+    "assetKind": "raw",
+    "uploadRequestId": "REQ-2026-08-19-0007",
+    "approvalRecords": []
+  }
+}

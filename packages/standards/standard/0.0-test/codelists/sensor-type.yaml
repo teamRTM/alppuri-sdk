@@ -1,0 +1,32 @@
+id: sensor-type
+title: 센서 유형
+description: 입력 데이터를 만드는 센서. "공통 수준 경계"의 센서 구성 축이다
+values:
+  - id: eddy-current-probe
+    name: 와전류 프로브
+    since: '0.1'
+    description: '교류 코일로 와전류를 유도하고 그 응답(X, Y 성분)을 재는 센서. 주파수와 코일마다 채널이 나뉜다'
+  - id: thermocouple
+    name: 열전대
+    since: '0.1'
+    description: '서로 다른 두 금속 접점의 열기전력으로 온도를 재는 센서'
+  - id: accelerometer
+    name: 가속도계
+    since: '0.1'
+    description: '설비나 소재의 진동과 충격을 가속도로 재는 센서'
+  - id: load-cell
+    name: 로드셀
+    since: '0.1'
+    description: '가해진 힘이나 하중을 전기 신호로 바꾸는 센서. 예: 프레스 톤수, 용접 가압력'
+  - id: current-sensor
+    name: 전류 센서
+    since: '0.1'
+    description: '설비에 흐르는 전류를 재는 센서. 예: 용접 전류, 모터 부하'
+  - id: acoustic-emission
+    name: 음향 방출 센서
+    since: '0.1'
+    description: '재료 안에서 균열이나 변형이 생길 때 나오는 고주파 탄성파를 재는 센서'
+  - id: vision-camera
+    name: 비전 카메라
+    since: '0.1'
+    description: '표면과 형상을 영상으로 찍는 센서. 외관 결함 검사에 쓴다'

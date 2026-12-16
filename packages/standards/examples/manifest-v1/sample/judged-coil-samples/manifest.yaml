@@ -1,0 +1,21 @@
+manifest_version: "1"
+standard: "0.1"
+id: judged-coil-samples
+kind: dataset
+version: 0.1.0
+owner: demolab
+license: CC-BY-4.0
+description: 와전류 검사 이벤트의 양불 판정 참조 데이터 (범주를 표준 코드 목록으로 가리킨다)
+interface:
+  output:
+    description: 판정 1건의 레코드
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+      - { name: pass, description: 양불, config: { kind: cat, codelist: judgement-2class } }
+data:
+  files: data/*.jsonl
+  format: jsonl
+domain:
+  product_level: L1
+  process: [eddy-current-inspection]
+  sensors: { types: [eddy-current-probe], channels: 8 }

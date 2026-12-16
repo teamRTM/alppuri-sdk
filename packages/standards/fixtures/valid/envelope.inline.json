@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "unit_id": "press-2-2026-08-19-000431",
+    "product": {
+      "level": "L2",
+      "lot": "LOT-26H-0431"
+    },
+    "recipe": "RCP-PRESS-08",
+    "timestamp": "2026-08-19T04:31:07Z",
+    "source": "press-line-2/load-cell",
+    "stage": "press",
+    "processing": [
+      {
+        "function_id": "load-window-extractor",
+        "version": "0.4.1"
+      }
+    ],
+    "sources": ["press-2-2026-08-19-000430"],
+    "lineage": [
+      {
+        "model_id": "press-crack-detector",
+        "version": "1.2.0"
+      }
+    ]
+  },
+  "payload": {
+    "kind": "inline",
+    "data": {
+      "verdict": "OK",
+      "score": 0.02
+    }
+  }
+}

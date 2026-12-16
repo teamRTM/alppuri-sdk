@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "unit_id": "press-2-2026-08-19-w0431",
+    "product": {
+      "level": "L3",
+      "window": {
+        "source": "press-line-2",
+        "from": "2026-08-19T04:00:00Z",
+        "to": "2026-08-19T05:00:00Z"
+      }
+    },
+    "recipe": "RCP-PRESS-08",
+    "timestamp": "2026-08-19T04:31:07Z",
+    "source": "press-line-2/load-cell",
+    "stage": "press",
+    "processing": [
+      {
+        "function_id": "load-window-extractor",
+        "version": "0.4.1"
+      }
+    ],
+    "sources": ["press-2-2026-08-19-000430", "press-2-2026-08-19-000431"],
+    "lineage": [
+      {
+        "model_id": "press-crack-detector",
+        "version": "1.2.0"
+      },
+      {
+        "model_id": "press-lot-scorer",
+        "version": "0.1.0"
+      }
+    ]
+  },
+  "payload": {
+    "kind": "objectstore",
+    "bucket": "alppuri-envelope-samples",
+    "key": "press-line-2/2026/08/19/w0431.parquet",
+    "size_bytes": 184320,
+    "checksum_sha256": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855e"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "comment": "선언 문법 v1 표본 코퍼스. valid 는 차단 실패 0, invalid 는 M01 한 건이 pointer 와 detail 로 난다. 디스크의 표본 디렉토리와 이 목록은 정확히 일치해야 한다(검증기 테스트가 고정한다).",
+  "valid": [
+    { "name": "eddy-current-samples", "repoKind": "dataset" },
+    { "name": "val-sensing-range", "repoKind": "function" },
+    { "name": "prep-rep-value", "repoKind": "function" },
+    { "name": "prop-predictor", "repoKind": "model" },
+    { "name": "pass-fail-judge", "repoKind": "model" },
+    { "name": "synthetic-generator", "repoKind": "function" },
+    { "name": "material-pass-fail", "repoKind": "model" },
+    { "name": "pass-fail-judge-codelist", "repoKind": "model" },
+    { "name": "judged-coil-samples", "repoKind": "dataset" },
+    { "name": "eddy-screening", "repoKind": "model" }
+  ],
+  "invalid": [
+    { "name": "invalid/missing-standard", "pointer": "/standard", "detail": "schema-error" },
+    { "name": "invalid/patch-standard", "pointer": "/standard", "detail": "schema-error" },
+    { "name": "invalid/numeric-standard", "pointer": "/standard", "detail": "schema-error" },
+    { "name": "invalid/extra-block", "pointer": "/extra", "detail": "schema-error" },
+    { "name": "invalid/unknown-top-level", "pointer": "/licence", "detail": "schema-error" },
+    { "name": "invalid/domain-array", "pointer": "/domain", "detail": "schema-error" },
+    {
+      "name": "invalid/unknown-manifest-version",
+      "pointer": "/manifest_version",
+      "detail": "unknown-manifest-version"
+    },
+    {
+      "name": "invalid/categories-and-codelist",
+      "pointer": "/interface/output/fields/0/config",
+      "detail": "schema-error"
+    },
+    {
+      "name": "invalid/unknown-standard-version",
+      "pointer": "/standard",
+      "detail": "unknown-standard-version"
+    },
+    {
+      "name": "invalid/unknown-codelist",
+      "pointer": "/interface/output/fields/0/config/codelist",
+      "detail": "unknown-codelist"
+    }
+  ]
+}

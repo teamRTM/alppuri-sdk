@@ -1,0 +1,209 @@
+{
+  "version": "0.0.0",
+  "codelists": {
+    "function-role": {
+      "validation": "검증",
+      "preprocessing": "전처리",
+      "feature-extraction": "특징 추출",
+      "synthesis": "합성 데이터 생성"
+    },
+    "judgement-2class": {
+      "OK": "양품",
+      "NG": "불량"
+    },
+    "material-class": {
+      "SPCC": "냉간 압연 강판",
+      "SPHC": "열간 압연 강판",
+      "SGCC": "용융 아연 도금 강판",
+      "STS304": "스테인리스 304"
+    },
+    "process-type": {
+      "eddy-current-inspection": "와전류 검사",
+      "press-forming": "프레스 성형",
+      "spot-welding": "점 용접",
+      "rolling": "압연",
+      "heat-treatment": "열처리",
+      "casting": "주조",
+      "machining": "절삭 가공"
+    },
+    "product-level": {
+      "L1": "개체",
+      "L2": "그룹",
+      "L3": "시간창"
+    },
+    "retrain-mode": {
+      "full": "전체 재학습",
+      "adapt": "적응 학습"
+    },
+    "sensor-type": {
+      "eddy-current-probe": "와전류 프로브",
+      "thermocouple": "열전대",
+      "accelerometer": "가속도계",
+      "load-cell": "로드셀",
+      "current-sensor": "전류 센서",
+      "acoustic-emission": "음향 방출 센서",
+      "vision-camera": "비전 카메라"
+    }
+  },
+  "profiles": {
+    "composite": {
+      "domain.product_level": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "product-level",
+        "min": 1,
+        "max": 1
+      },
+      "domain.process": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "process-type",
+        "min": 1,
+        "max": 3
+      },
+      "domain.semantic_id": {
+        "type": "reserved",
+        "required": false
+      }
+    },
+    "dataset": {
+      "domain.product_level": {
+        "type": "codelist",
+        "required": true,
+        "codelist": "product-level",
+        "min": 1,
+        "max": 1
+      },
+      "domain.process": {
+        "type": "codelist",
+        "required": true,
+        "codelist": "process-type",
+        "min": 1,
+        "max": 3
+      },
+      "domain.sensors.types": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "sensor-type",
+        "min": 1,
+        "max": 16
+      },
+      "domain.sensors.channels": {
+        "type": "integer",
+        "required": false,
+        "min": 1,
+        "max": 64
+      },
+      "domain.materials": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "material-class",
+        "min": 0,
+        "max": 8
+      },
+      "domain.labels": {
+        "type": "string-set",
+        "required": false,
+        "min": 2,
+        "max": 64
+      },
+      "domain.semantic_id": {
+        "type": "reserved",
+        "required": false
+      }
+    },
+    "function": {
+      "domain.role": {
+        "type": "codelist",
+        "required": true,
+        "codelist": "function-role",
+        "min": 1,
+        "max": 1
+      },
+      "domain.process": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "process-type",
+        "min": 1,
+        "max": 3
+      },
+      "domain.semantic_id": {
+        "type": "reserved",
+        "required": false
+      }
+    },
+    "generator": {
+      "domain.role": {
+        "type": "codelist",
+        "required": true,
+        "codelist": "function-role",
+        "min": 1,
+        "max": 1
+      },
+      "domain.process": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "process-type",
+        "min": 1,
+        "max": 3
+      },
+      "domain.semantic_id": {
+        "type": "reserved",
+        "required": false
+      }
+    },
+    "model": {
+      "domain.product_level": {
+        "type": "codelist",
+        "required": true,
+        "codelist": "product-level",
+        "min": 1,
+        "max": 1
+      },
+      "domain.process": {
+        "type": "codelist",
+        "required": true,
+        "codelist": "process-type",
+        "min": 1,
+        "max": 3
+      },
+      "domain.sensors.types": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "sensor-type",
+        "min": 1,
+        "max": 16
+      },
+      "domain.sensors.channels": {
+        "type": "integer",
+        "required": false,
+        "min": 1,
+        "max": 64
+      },
+      "domain.materials": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "material-class",
+        "min": 0,
+        "max": 8
+      },
+      "domain.labels": {
+        "type": "string-set",
+        "required": false,
+        "min": 2,
+        "max": 64
+      },
+      "domain.retrain.modes": {
+        "type": "codelist",
+        "required": false,
+        "codelist": "retrain-mode",
+        "min": 1,
+        "max": 2
+      },
+      "domain.semantic_id": {
+        "type": "reserved",
+        "required": false
+      }
+    }
+  }
+}

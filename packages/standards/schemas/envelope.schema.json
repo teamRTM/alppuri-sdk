@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/envelope.schema.json",
+  "title": "데이터 봉투 (envelope)",
+  "description": "공유 DB 레코드의 모양. 기록이 계약이다 — exporter 없이 형식만 맞춰 직접 적재해도 이 스키마 검증이 판정 기준이다.",
+  "type": "object",
+  "properties": {
+    "meta": { "$ref": "#/$defs/meta" },
+    "payload": { "$ref": "#/$defs/payload" }
+  },
+  "required": ["meta", "payload"],
+  "additionalProperties": false,
+  "$defs": {
+    "meta": {
+      "description": "meta 결합 불변식. 이 블록의 required 위반은 R01 이 아니라 R02 에 귀속된다(가장 구체적인 규칙 1건 귀속).",
+      "type": "object",
+      "properties": {
+        "unit_id": {
+          "description": "공정 산출물 식별자.",
+          "type": "string",
+          "minLength": 1
+        },
+        "product": { "$ref": "common/product.schema.json" },
+        "recipe": {
+          "description": "레시피 식별자.",
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp": {
+          "description": "발생 시각 (RFC3339).",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "source": {
+          "description": "발생원(설비, 라인, 센서 구성).",
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "description": "공정 단계.",
+          "type": "string",
+          "minLength": 1
+        },
+        "processing": {
+          "description": "이 레코드를 만든 검증, 전처리 함수의 식별자와 버전.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/processingStep" }
+        },
+        "sources": {
+          "description": "원천 unit_id 목록. 집계형 chaining 에서 여러 원천을 승계한다.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "lineage": {
+          "description": "판정 계보. 기여 모델을 덧붙인다. model tree(base_model 파생 족보)와 다른 축이다.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/lineageEntry" }
+        }
+      },
+      "required": [
+        "unit_id",
+        "product",
+        "recipe",
+        "timestamp",
+        "source",
+        "stage",
+        "processing",
+        "sources",
+        "lineage"
+      ],
+      "additionalProperties": false
+    },
+    "processingStep": {
+      "description": "적용된 함수 1건.",
+      "type": "object",
+      "properties": {
+        "function_id": {
+          "description": "함수 식별자. function repo 선언과 대조한다.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+        },
+        "version": {
+          "description": "함수 버전 (semver).",
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      },
+      "required": ["function_id", "version"],
+      "additionalProperties": false
+    },
+    "lineageEntry": {
+      "description": "기여 모델 1건.",
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "description": "기여 모델 식별자.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+        },
+        "version": {
+          "description": "기여 모델 버전 (semver).",
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      },
+      "required": ["model_id", "version"],
+      "additionalProperties": false
+    },
+    "payload": {
+      "description": "본문. 작으면 인라인, 대용량이면 객체 스토리지 참조다.",
+      "oneOf": [{ "$ref": "#/$defs/inlinePayload" }, { "$ref": "#/$defs/objectStorePayload" }]
+    },
+    "inlinePayload": {
+      "description": "인라인 본문.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "inline" },
+        "data": {
+          "description": "본문 객체.",
+          "type": "object"
+        }
+      },
+      "required": ["kind", "data"],
+      "additionalProperties": false
+    },
+    "objectStorePayload": {
+      "description": "S3 호환 객체 스토리지 참조.",
+      "$comment": "접속 좌표(endpoint, host, URL)는 이 레코드에 담지 않는다. 레코드가 좌표를 고르면 SSRF 와 자격 탈취가 되므로, 좌표와 자격 짝은 실행 환경(환경변수 allowlist)이 정하고 레코드는 bucket 과 key 만 지목한다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "objectstore" },
+        "bucket": {
+          "description": "버킷 이름. 실행 환경 allowlist 와 대조한다.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"
+        },
+        "key": {
+          "description": "객체 키.",
+          "type": "string",
+          "minLength": 1
+        },
+        "size_bytes": {
+          "description": "객체 크기.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "checksum_sha256": {
+          "description": "무결성 대조용 SHA-256 (소문자 hex). 적재 전 대조한다.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": ["kind", "bucket", "key", "size_bytes"],
+      "additionalProperties": false
+    }
+  }
+}

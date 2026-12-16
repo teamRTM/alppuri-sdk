@@ -1,0 +1,17 @@
+{
+  "case": "R10-pickle-scan-failed",
+  "ruleId": "R10",
+  "descriptionKo": "가중치 아카이브에서 위험한 pickle 역직렬화가 검출됐다.",
+  "expectedFinding": "보안 스캔 실패: pickle reduce 호출 검출",
+  "serverContext": {
+    "repo": "altim/press-crack-detector",
+    "scanner": "pickle-inspector",
+    "findings": [
+      {
+        "path": "weights/model.pkl",
+        "code": "PICKLE_REDUCE_CALL",
+        "severity": "high"
+      }
+    ]
+  }
+}

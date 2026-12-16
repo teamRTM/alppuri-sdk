@@ -1,0 +1,17 @@
+{
+  "case": "R11-cla-unsigned",
+  "ruleId": "R11",
+  "descriptionKo": "외부 기여자가 CLA 대장에 없다.",
+  "expectedFinding": "CLA 미서명 기여자 1명",
+  "serverContext": {
+    "repo": "altim/press-crack-detector",
+    "contributors": [
+      {
+        "handle": "outside-dev",
+        "organization": "external",
+        "claSigned": false
+      }
+    ],
+    "claLedgerRevision": "2026-08-01"
+  }
+}

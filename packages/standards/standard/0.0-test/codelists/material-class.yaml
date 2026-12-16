@@ -1,0 +1,20 @@
+id: material-class
+title: 소재 분류
+description: 산출물이 다루는 소재 강종. "공통 수준 경계"의 소재 조건 축이다
+values:
+  - id: SPCC
+    name: 냉간 압연 강판
+    since: '0.1'
+    description: 'JIS(Japanese Industrial Standards) G 3141 의 일반용 냉간 압연 강판. 표본(prop-predictor, pass-fail-judge)의 소재다'
+  - id: SPHC
+    name: 열간 압연 강판
+    since: '0.1'
+    description: 'JIS G 3131 의 일반용 열간 압연 강판'
+  - id: SGCC
+    name: 용융 아연 도금 강판
+    since: '0.1'
+    description: 'JIS G 3302 의 일반용 용융 아연 도금 강판'
+  - id: STS304
+    name: 스테인리스 304
+    since: '0.1'
+    description: '크롬 18%, 니켈 8% 계열의 오스테나이트계 스테인리스강 304 종. 판재, 봉재 같은 형태는 가리지 않는다'

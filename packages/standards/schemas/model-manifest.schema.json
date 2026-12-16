@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/model-manifest.schema.json",
+  "title": "모델 매니페스트 (repo 정본 manifest.json)",
+  "description": "모델 repo 1개의 정본 선언. 모듈 매니페스트를 분해하면 이 형식 N개가 된다. ONNX metadata_props 는 보조 미러이고 정본이 아니다.",
+  "type": "object",
+  "allOf": [{ "$ref": "common/model-body.schema.json" }],
+  "properties": {
+    "standard_version": {
+      "description": "적합성을 주장하는 규격 버전(예: v0.1-draft). 제품 버전과 다른 축이다.",
+      "type": "string",
+      "minLength": 1
+    },
+    "module": { "$ref": "#/$defs/module" }
+  },
+  "required": ["standard_version"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "module": {
+      "description": "모듈 공통 필드 복제본. 모듈 매니페스트 분해가 채우고 역합성이 되돌린다.",
+      "type": "object",
+      "properties": {
+        "module_id": {
+          "description": "모듈 식별자.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "organization": {
+          "description": "소속 기관 slug. repo 네임스페이스로도 쓰인다.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "standard_version": {
+          "description": "모듈이 주장하는 규격 버전.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["module_id", "organization", "standard_version"],
+      "additionalProperties": false
+    }
+  }
+}

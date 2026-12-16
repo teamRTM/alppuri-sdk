@@ -1,0 +1,36 @@
+{
+  "name": "@alppuri/standards",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./docs": {
+      "types": "./dist/docs.d.ts",
+      "default": "./dist/docs.js"
+    },
+    "./schemas/*.json": "./schemas/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsx scripts/gen-standard.ts && tsc -p tsconfig.json",
+    "gen:types": "tsx scripts/gen-types.ts",
+    "gen:standard": "tsx scripts/gen-standard.ts",
+    "publish:standard": "tsx scripts/publish-standard.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "yaml": "2.9.0"
+  }
+}

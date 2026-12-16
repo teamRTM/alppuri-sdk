@@ -1,0 +1,465 @@
+{
+  "version": 1,
+  "rules": {
+    "canonicalJson": "RFC 8785 JCS. 객체 키는 UTF-16 code unit 오름차순, 공백 없음, 문자열과 숫자는 ECMAScript JSON.stringify 표기(-0 은 \"0\"). NaN, Infinity, undefined, 함수, 순환은 거부. 해시 입력은 그 문자열의 UTF-8 바이트.",
+    "treeHash": "파일 경로는 폴더 기준 상대, \"/\" 구분, 정규화 없이 UTF-8. 어느 깊이든 디렉토리 이름이 excludedDirectories(VCS 메타만) 에 있으면 그 아래를 뺀다. 검사기의 검사 제외 목록(node_modules, dist 등)은 봉인 범위와 무관하다 — 그 아래 파일도 전부 tree 에 들어간다. 파일 sha256 은 내용의 sha256, 단 내용이 1024 바이트 이하이고 lfsPointerPattern 과 정확히 맞으면 oid(소문자 hex). 경로를 UTF-8 바이트 순으로 정렬해 \"경로\\0sha256hex\\n\" 을 이어 붙인 UTF-8 바이트의 sha256 이 tree 해시.",
+    "dssePae": "DSSEv1 SP len(type) SP type SP len(body) SP body, 길이는 UTF-8 바이트 수의 10진수.",
+    "signature": "ed25519: PAE 원문에 서명(64바이트). ecdsa-p256: PAE 의 SHA-256 에 ECDSA, 서명은 DER. 공개키는 SPKI DER base64, 지문은 SPKI DER 의 sha256 hex."
+  },
+  "excludedDirectories": [".git", ".hg", ".svn"],
+  "lfsPointerPattern": "^version https:\\/\\/git-lfs\\.github\\.com\\/spec\\/v1\\noid sha256:([0-9a-f]{64})\\nsize (0|[1-9][0-9]*)\\n$",
+  "canonicalJson": [
+    {
+      "name": "scalars",
+      "input": [null, true, false, 0, -1, "a"],
+      "expected": "[null,true,false,0,-1,\"a\"]",
+      "expectedSha256": "f2ee0d9da119c0dddb189ad474b8ff884c07e9a20eaef517c8defae14686060b"
+    },
+    {
+      "name": "empty-containers",
+      "input": {
+        "a": {},
+        "b": []
+      },
+      "expected": "{\"a\":{},\"b\":[]}",
+      "expectedSha256": "aeeba1e56a144077f89e26c930dad7cf933e9383cfb8e33ddff618233b29be76"
+    },
+    {
+      "name": "key-order-ascii",
+      "input": {
+        "1": 5,
+        "b": 1,
+        "a": 2,
+        "B": 3,
+        "_": 4
+      },
+      "expected": "{\"1\":5,\"B\":3,\"_\":4,\"a\":2,\"b\":1}",
+      "expectedSha256": "c409b5202ac8427403d53351ce4436b954a1202ff6952e798f79da8b5cfa02e4"
+    },
+    {
+      "name": "key-order-nested",
+      "input": {
+        "z": {
+          "y": [
+            3,
+            {
+              "d": 1,
+              "c": 2
+            }
+          ],
+          "x": null
+        },
+        "a": "first"
+      },
+      "expected": "{\"a\":\"first\",\"z\":{\"x\":null,\"y\":[3,{\"c\":2,\"d\":1}]}}",
+      "expectedSha256": "396d2418c5f2f9389ac0509996ba44a4e605eebb4334fd0d7e754ee12a510e8b"
+    },
+    {
+      "name": "key-order-utf16-hangul-emoji",
+      "input": {
+        "한": 1,
+        "a": 2,
+        "é": 3,
+        "😀": 4,
+        "Ａ": 5
+      },
+      "expected": "{\"a\":2,\"é\":3,\"한\":1,\"😀\":4,\"Ａ\":5}",
+      "expectedSha256": "41501f870da2b6f4c346e7b5bccfa7e66aae70c7da87af148401f8faadbacb62"
+    },
+    {
+      "name": "numbers-es6-form",
+      "input": [1, 0.1, -0.5, 1e21, 1e-7, 123456789012345680000, 5e-324, 1.5e300, 100],
+      "expected": "[1,0.1,-0.5,1e+21,1e-7,123456789012345680000,5e-324,1.5e+300,100]",
+      "expectedSha256": "13e16e6073192c7ccd2ed47a9fa0c0051aa661052d577cb0b2d23777428cec62"
+    },
+    {
+      "name": "string-escapes",
+      "input": {
+        "s": "quote\" backslash\\ slash/ tab\t nl\n cr\r bs\b ff\f ctl\u0001 del ls  한글"
+      },
+      "expected": "{\"s\":\"quote\\\" backslash\\\\ slash/ tab\\t nl\\n cr\\r bs\\b ff\\f ctl\\u0001 del ls  한글\"}",
+      "expectedSha256": "0ae10b9323d22ad8c2d955971dc78f506768e1f86ce6a3eddb47f47f70472c76"
+    },
+    {
+      "name": "statement-shape",
+      "input": {
+        "_type": "https://in-toto.io/Statement/v1",
+        "subject": [
+          {
+            "name": "tree",
+            "digest": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ],
+        "predicateType": "https://alppuri.rtm.ai/attestation/check/v1",
+        "predicate": {
+          "verdict": "pass",
+          "execution": {
+            "executedAt": "2026-10-02T14:03:11+09:00",
+            "path": "offline"
+          }
+        }
+      },
+      "expected": "{\"_type\":\"https://in-toto.io/Statement/v1\",\"predicate\":{\"execution\":{\"executedAt\":\"2026-10-02T14:03:11+09:00\",\"path\":\"offline\"},\"verdict\":\"pass\"},\"predicateType\":\"https://alppuri.rtm.ai/attestation/check/v1\",\"subject\":[{\"digest\":{\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"name\":\"tree\"}]}",
+      "expectedSha256": "fe8908c82d49d333a93937985fd6bcdde485dbef9fca0b35dc67416c94b8a4a9"
+    }
+  ],
+  "canonicalJsonRejects": [
+    "NaN",
+    "Infinity",
+    "-Infinity",
+    "undefined",
+    "function",
+    "bigint",
+    "cycle"
+  ],
+  "treeHash": [
+    {
+      "name": "empty-folder",
+      "files": [],
+      "expected": {
+        "tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": []
+      }
+    },
+    {
+      "name": "single-file",
+      "files": [
+        {
+          "path": "manifest.yaml",
+          "contentBase64": "aWQ6IHgK"
+        }
+      ],
+      "expected": {
+        "tree": "6321d22a91e1e43c47cdc9447ebccae19c9df7a86d5505ed789ff791dd145866",
+        "files": [
+          {
+            "path": "manifest.yaml",
+            "sha256": "52b881e6cd7cfd1529038bb81780c86a64d968521573d22cc53823a0dc3aba8f",
+            "lfs": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-file",
+      "files": [
+        {
+          "path": "empty.txt",
+          "contentBase64": ""
+        }
+      ],
+      "expected": {
+        "tree": "31b5d9df6f9cb39801da627a36eb3fd3a3d6e829cf1c4840b259704363a8f26c",
+        "files": [
+          {
+            "path": "empty.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lfs": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "subfolders-sorted",
+      "files": [
+        {
+          "path": "src/b.py",
+          "contentBase64": "cHJpbnQoMikK"
+        },
+        {
+          "path": "Dockerfile",
+          "contentBase64": "RlJPTSBzY3JhdGNoCg=="
+        },
+        {
+          "path": "src/a.py",
+          "contentBase64": "cHJpbnQoMSkK"
+        },
+        {
+          "path": "src-extra.txt",
+          "contentBase64": "eA=="
+        },
+        {
+          "path": "examples/coil-078.input.json",
+          "contentBase64": "eyJhIjoxfQ=="
+        }
+      ],
+      "expected": {
+        "tree": "b205c5682b18442c5bd9764b004932a269c16bad284db9e2e629005d37441d0e",
+        "files": [
+          {
+            "path": "Dockerfile",
+            "sha256": "bb57c7da220a8753d7bdabac0d3afdb6efa742e4c736c5bc93ab40dfd5e23b9b",
+            "lfs": false
+          },
+          {
+            "path": "examples/coil-078.input.json",
+            "sha256": "015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862",
+            "lfs": false
+          },
+          {
+            "path": "src-extra.txt",
+            "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+            "lfs": false
+          },
+          {
+            "path": "src/a.py",
+            "sha256": "cc42155088fca5730758db72b2a5bca33112a941dfaa2d43098ec422ce4ea213",
+            "lfs": false
+          },
+          {
+            "path": "src/b.py",
+            "sha256": "0111afd387e1ad576083c5039aa542faa2ed4a53d3e128bd03de990f9ea4255f",
+            "lfs": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "hangul-paths",
+      "files": [
+        {
+          "path": "문서/설명서.md",
+          "contentBase64": "IyDshKTrqoUK"
+        },
+        {
+          "path": "README.md",
+          "contentBase64": "aGkK"
+        },
+        {
+          "path": "가중치.bin",
+          "contentBase64": "AAEC/w=="
+        }
+      ],
+      "expected": {
+        "tree": "dd01c9e573feadaac66d4449e0914dd54cffb783cff3025dff04cb33d018cd6b",
+        "files": [
+          {
+            "path": "README.md",
+            "sha256": "98ea6e4f216f2fb4b69fff9b3a44842c38686ca685f3f55dc48c5d3fb1107be4",
+            "lfs": false
+          },
+          {
+            "path": "가중치.bin",
+            "sha256": "3d1f57c984978ef98a18378c8166c1cb8ede02c03eeb6aee7e2f121dfeee3e56",
+            "lfs": false
+          },
+          {
+            "path": "문서/설명서.md",
+            "sha256": "5037b31e4a5d1832f2a938dfac11e40bc737f74c36d3524de2c95d9748c36262",
+            "lfs": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "utf8-byte-order-not-utf16",
+      "files": [
+        {
+          "path": "Ａ.txt",
+          "contentBase64": "ZnVsbHdpZHRoIEE="
+        },
+        {
+          "path": "😀.txt",
+          "contentBase64": "ZW1vamk="
+        }
+      ],
+      "expected": {
+        "tree": "3971f1a6ab6b57bb5e62358491353ccbbbda2d0e0288830b40279600fc38d773",
+        "files": [
+          {
+            "path": "Ａ.txt",
+            "sha256": "b0e8a7032c6deb5e3f2298338e5e55517a26b01063171ed7c5d0c652576a8e9e",
+            "lfs": false
+          },
+          {
+            "path": "😀.txt",
+            "sha256": "4030f0c0b99ba5e189b6fe295448a8ca31ca589a55930175de18032545c11501",
+            "lfs": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "lfs-pointer-uses-oid",
+      "files": [
+        {
+          "path": "weights/model.safetensors",
+          "contentBase64": "dmVyc2lvbiBodHRwczovL2dpdC1sZnMuZ2l0aHViLmNvbS9zcGVjL3YxCm9pZCBzaGEyNTY6ZTlhYTZiMWMyZDNlNGY1MDYxNzI4Mzk0YTViNmM3ZDhlOWYwMDExMjIzMzQ0NTU2Njc3ODg5OWFhYmJjY2Q0MQpzaXplIDEyMzQ1Ngo="
+        },
+        {
+          "path": "manifest.yaml",
+          "contentBase64": "aWQ6IHkK"
+        }
+      ],
+      "expected": {
+        "tree": "53ea98b21daed424d19dc6cf354be5ef04a7e87ce060d0ac4040f3131e20ee9e",
+        "files": [
+          {
+            "path": "manifest.yaml",
+            "sha256": "6b8be8f2f2d737d1c30863724125520aa9b19f294dd118d7abd16347366ab923",
+            "lfs": false
+          },
+          {
+            "path": "weights/model.safetensors",
+            "sha256": "e9aa6b1c2d3e4f5061728394a5b6c7d8e9f00112233445566778899aabbccd41",
+            "lfs": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "lfs-lookalike-is-plain-file",
+      "files": [
+        {
+          "path": "fake.bin",
+          "contentBase64": "dmVyc2lvbiBodHRwczovL2dpdC1sZnMuZ2l0aHViLmNvbS9zcGVjL3YxCm9pZCBzaGEyNTY6RTlBQTZCMUMyRDNFNEY1MDYxNzI4Mzk0QTVCNkM3RDhFOUYwMDExMjIzMzQ0NTU2Njc3ODg5OUFBQkJDQ0Q0MQpzaXplIDEK"
+        }
+      ],
+      "expected": {
+        "tree": "fc600ab1df9ce397e3431cd45801539f89c0f61c1044a96b7fc44599b5cd1c37",
+        "files": [
+          {
+            "path": "fake.bin",
+            "sha256": "a22ef80f8b5b86583c779ff6d764afa7a0a22ecfd5772e9ae2cf05d725116024",
+            "lfs": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "vcs-metadata-excluded-build-outputs-sealed",
+      "files": [
+        {
+          "path": ".git/config",
+          "contentBase64": "W2NvcmVdCg=="
+        },
+        {
+          "path": "sub/node_modules/pkg/index.js",
+          "contentBase64": "eA=="
+        },
+        {
+          "path": "dist/out.js",
+          "contentBase64": "eQ=="
+        },
+        {
+          "path": "main.py",
+          "contentBase64": "eg=="
+        },
+        {
+          "path": ".gitignore",
+          "contentBase64": "ZGlzdAo="
+        },
+        {
+          "path": "distribution/keep.txt",
+          "contentBase64": "a2VwdA=="
+        },
+        {
+          "path": "sub/.svn/entries",
+          "contentBase64": "c3Zu"
+        },
+        {
+          "path": ".venv/lib/sitecustomize.py",
+          "contentBase64": "aW1wb3J0IG9z"
+        }
+      ],
+      "expected": {
+        "tree": "854cae4f06d66f9210e71eb9ab8fabf6aba36807ece28f7bded9383dfec2327d",
+        "files": [
+          {
+            "path": ".gitignore",
+            "sha256": "e033fb6ca986e7b57245c4400933b04ccdb92e3cf78a8e6d28c760cf47d07d76",
+            "lfs": false
+          },
+          {
+            "path": ".venv/lib/sitecustomize.py",
+            "sha256": "de2abade832c8e350a1bdc98cfcdb1e202ac4749c5fc51a4a970d41736b6df5c",
+            "lfs": false
+          },
+          {
+            "path": "dist/out.js",
+            "sha256": "a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa",
+            "lfs": false
+          },
+          {
+            "path": "distribution/keep.txt",
+            "sha256": "79f076abdd19a752db7267bfff2f9022161d120dea919fdaca2ffdfc24ca8c96",
+            "lfs": false
+          },
+          {
+            "path": "main.py",
+            "sha256": "594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06",
+            "lfs": false
+          },
+          {
+            "path": "sub/node_modules/pkg/index.js",
+            "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+            "lfs": false
+          }
+        ]
+      }
+    }
+  ],
+  "dssePae": [
+    {
+      "name": "in-toto-hello",
+      "payloadType": "application/vnd.in-toto+json",
+      "payloadBase64": "aGVsbG8gd29ybGQ=",
+      "expectedBase64": "RFNTRXYxIDI4IGFwcGxpY2F0aW9uL3ZuZC5pbi10b3RvK2pzb24gMTEgaGVsbG8gd29ybGQ="
+    },
+    {
+      "name": "empty-payload",
+      "payloadType": "application/vnd.in-toto+json",
+      "payloadBase64": "",
+      "expectedBase64": "RFNTRXYxIDI4IGFwcGxpY2F0aW9uL3ZuZC5pbi10b3RvK2pzb24gMCA="
+    },
+    {
+      "name": "multibyte-type-and-body",
+      "payloadType": "application/x-한글",
+      "payloadBase64": "eyJrIjoi6rCSIn0=",
+      "expectedBase64": "RFNTRXYxIDIwIGFwcGxpY2F0aW9uL3gt7ZWc6riAIDExIHsiayI6IuqwkiJ9"
+    },
+    {
+      "name": "dsse-spec-example",
+      "payloadType": "http://example.com/HelloWorld",
+      "payloadBase64": "aGVsbG8gd29ybGQ=",
+      "expectedBase64": "RFNTRXYxIDI5IGh0dHA6Ly9leGFtcGxlLmNvbS9IZWxsb1dvcmxkIDExIGhlbGxvIHdvcmxk"
+    }
+  ],
+  "signatures": [
+    {
+      "name": "ed25519-rfc8032-test1-seed",
+      "alg": "ed25519",
+      "privateSeedHex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "publicKeySpkiBase64": "MCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+      "publicKeyFingerprintSha256": "06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9",
+      "envelope": {
+        "payloadType": "application/vnd.in-toto+json",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiZXhlY3V0aW9uIjp7ImV4ZWN1dGVkQXQiOiIyMDI2LTEwLTAyVDE0OjAzOjExKzA5OjAwIiwicGF0aCI6Im9mZmxpbmUifSwidmVyZGljdCI6InBhc3MifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vYWxwcHVyaS5ydG0uYWkvYXR0ZXN0YXRpb24vY2hlY2svdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9LCJuYW1lIjoidHJlZSJ9XX0=",
+        "signatures": [
+          {
+            "keyid": "org:test:2026-01",
+            "sig": "KSVnycFWVhHK4vx23WxIA4N+K/vtU4UYSYSjoP/F9caH/N66tfFzayUsgJ73pO0W9FzWt1N7rbPOZidYckYZDg=="
+          }
+        ]
+      }
+    },
+    {
+      "name": "ecdsa-p256-sha256-der-verify-only",
+      "alg": "ecdsa-p256",
+      "publicKeySpkiBase64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE3JwU0L0+thp7u19F6z+eZmeypGUTzabtEBiDa47PFv9UfXBvMXVvGOiqxBhU9SNut083GPTW8bvOyZL9uZxIIw==",
+      "publicKeyFingerprintSha256": "c84c6fe37948c0a2d17bc30a77ed680fbe0d6fe2ba3403a6c70918a4be89d6ab",
+      "envelope": {
+        "payloadType": "application/vnd.in-toto+json",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiZXhlY3V0aW9uIjp7ImV4ZWN1dGVkQXQiOiIyMDI2LTEwLTAyVDE0OjAzOjExKzA5OjAwIiwicGF0aCI6Im9mZmxpbmUifSwidmVyZGljdCI6InBhc3MifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vYWxwcHVyaS5ydG0uYWkvYXR0ZXN0YXRpb24vY2hlY2svdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9LCJuYW1lIjoidHJlZSJ9XX0=",
+        "signatures": [
+          {
+            "keyid": "rtm:hub:2026",
+            "sig": "MEQCIHHzczzcl4ceXt6y7cNht/LwxNvXK5DKQsntwqkWmGF2AiBfgNkq4eFDRkA/ARGzNJUTdKJd4jxwVc+A2upnRZnGaQ=="
+          }
+        ]
+      }
+    }
+  ]
+}

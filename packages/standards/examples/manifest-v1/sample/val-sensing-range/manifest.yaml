@@ -1,0 +1,30 @@
+manifest_version: "1"
+standard: "0.1"
+id: val-sensing-range
+kind: function
+version: 0.2.0
+owner: demolab
+license: LicenseRef-demolab-eval
+description: 사이클 raw 가 센싱 범위 안인지 판정하고 탈락 사유를 낸다
+interface:
+  input:
+    description: 사이클 raw 1건
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+      - { name: cycle, description: 채널별 시계열 참조 개수, config: { kind: ref, count: 8 } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+  output:
+    description: 통과 여부와 사유
+    fields:
+      - { name: passed, description: 통과 여부, config: { kind: cat, categories: ["true", "false"] } }
+      - { name: reason, description: 탈락 사유(통과면 빈 문자열), config: { kind: str, max_length: 200 } }
+run:
+  build: Dockerfile
+  port: 8080
+  protocol: http-json
+  timeout_seconds: 30
+examples:
+  - input: examples/cycle-0873.input.json
+    expect: examples/cycle-0873.output.json
+domain:
+  role: validation

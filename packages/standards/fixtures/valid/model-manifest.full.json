@@ -1,0 +1,77 @@
+{
+  "standard_version": "v0.1-draft",
+  "model_id": "press-crack-detector",
+  "purpose": "프레스 공정 균열 이상 감지.",
+  "data_profile_ref": "press-load-timeseries-v1",
+  "input": {
+    "description": "프레스 하중 시계열 입력.",
+    "fields": [
+      {
+        "name": "load_cell",
+        "description": "로드셀 하중값(4축 합산).",
+        "config": {
+          "kind": "con",
+          "min": 0,
+          "max": 500,
+          "interval": 0.1
+        }
+      },
+      {
+        "name": "material",
+        "description": "소재 코드.",
+        "config": {
+          "kind": "cat",
+          "categories": ["SPCC", "SPHC"]
+        }
+      }
+    ]
+  },
+  "allowed_labels": ["OK", "CRACK", "BURR"],
+  "output": {
+    "description": "프레스 균열 판정 결과.",
+    "fields": [
+      {
+        "name": "verdict",
+        "description": "판정 레이블.",
+        "config": {
+          "kind": "cat",
+          "categories": ["OK", "CRACK", "BURR"]
+        }
+      },
+      {
+        "name": "score",
+        "description": "이상 점수.",
+        "config": {
+          "kind": "con",
+          "min": 0,
+          "max": 1,
+          "interval": 0.001
+        }
+      }
+    ]
+  },
+  "input_from": {
+    "kind": "target",
+    "target": "press-line-2/load-cell"
+  },
+  "retrain_policy": {
+    "mode": "adapt",
+    "data_scope": "최근 90일 이상 이벤트 구간",
+    "approval_required": true
+  },
+  "execution": "cloud",
+  "version": "1.2.0",
+  "product_level": "L2",
+  "license": "Apache-2.0",
+  "semanticId": "urn:altim:press-crack-detector",
+  "coverage_boundary": {
+    "process_types": ["프레스", "블랭킹"],
+    "sensor_config": "로드셀 4축 합산",
+    "material_conditions": ["냉연 0.8t", "열연 2.0t"]
+  },
+  "module": {
+    "module_id": "press-quality",
+    "organization": "altim",
+    "standard_version": "v0.1-draft"
+  }
+}

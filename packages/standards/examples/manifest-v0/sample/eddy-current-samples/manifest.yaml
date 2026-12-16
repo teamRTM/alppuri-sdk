@@ -1,0 +1,20 @@
+manifest_version: "0"
+id: eddy-current-samples
+kind: dataset
+version: 0.1.0
+owner: demolab
+license: CC-BY-4.0
+description: 와전류 검사 이벤트 참조 데이터 (코일 3개, 사이클 120건)
+interface:
+  output:
+    description: 사이클 1건의 레코드
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+      - { name: cycle, description: 채널별 시계열 참조 개수, config: { kind: ref, count: 8 } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+data:
+  files: data/*.jsonl
+  format: jsonl
+extra:
+  channels: { required: [X1, Y1, X2, Y2], optional: [X3, Y3, X4, Y4] }
+  product_level: L1

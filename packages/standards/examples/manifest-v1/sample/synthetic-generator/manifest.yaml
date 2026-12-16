@@ -1,0 +1,29 @@
+manifest_version: "1"
+standard: "0.1"
+id: synthetic-generator
+kind: generator
+version: 0.1.0
+owner: demolab
+license: LicenseRef-demolab-eval
+description: 소재 조건 파라미터로 가상 사이클 레코드를 만든다 (물리모델)
+interface:
+  input:
+    description: 소재 조건 파라미터
+    fields:
+      - { name: material, description: 소재 코드, config: { kind: cat, categories: [SPCC-1.2t, SPHC-2.0t] } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+  output:
+    description: 가상 사이클 레코드 1건
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+      - { name: cycle, description: 채널별 시계열 참조 개수, config: { kind: ref, count: 8 } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+run:
+  build: Dockerfile
+  port: 8080
+  protocol: http-json
+  timeout_seconds: 30
+examples:
+  - input: examples/spcc.input.json
+domain:
+  role: synthesis

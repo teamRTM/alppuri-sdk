@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/common/model-body.schema.json",
+  "title": "모델 선언 본문 (model-body)",
+  "description": "모델 하나의 선언 본문. repo 정본 manifest.json(모델 매니페스트)과 모듈 매니페스트의 models[] 항목이 이 본문을 공유한다. 봉투를 닫는 쪽(unevaluatedProperties)은 각 상위 스키마다.",
+  "type": "object",
+  "properties": {
+    "model_id": {
+      "description": "모듈 안에서 유일한 모델 식별자.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+    },
+    "purpose": {
+      "description": "모델의 목적.",
+      "type": "string",
+      "minLength": 1
+    },
+    "data_profile_ref": {
+      "description": "적용 데이터 프로파일 참조(profile.json 의 프로파일 식별자).",
+      "type": "string",
+      "minLength": 1
+    },
+    "input": { "$ref": "io-schema.schema.json" },
+    "allowed_labels": {
+      "description": "허용 레이블 집합 (9 의무 중 6번, 모델 단위 선언). 비어 있으면 R03.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "output": { "$ref": "io-schema.schema.json" },
+    "input_from": { "$ref": "#/$defs/inputFrom" },
+    "retrain_policy": { "$ref": "#/$defs/retrainPolicy" },
+    "execution": {
+      "description": "실행 위치.",
+      "enum": ["cloud", "onprem", "edge"]
+    },
+    "version": {
+      "description": "모델 선언 버전 (semver).",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "product_level": {
+      "description": "이 모델이 다루는 생산품 식별 수준.",
+      "enum": ["L1", "L2", "L3"]
+    },
+    "semanticId": {
+      "description": "AAS(Asset Administration Shell) 장기 정합용 예약 필드. 값은 비워도 통과한다(누락도 통과, W13 경고 대상).",
+      "type": "string"
+    },
+    "coverage_boundary": { "$ref": "#/$defs/coverageBoundary" },
+    "license": {
+      "description": "이 선언이 속한 라이선스 영역. 미선언은 스키마 실패가 아니라 R12 소관이다(규칙 귀속 1:1 유지).",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "model_id",
+    "purpose",
+    "data_profile_ref",
+    "input",
+    "allowed_labels",
+    "output",
+    "input_from",
+    "retrain_policy",
+    "execution",
+    "version",
+    "product_level"
+  ],
+  "$defs": {
+    "inputFrom": {
+      "description": "입력 출처. 공정 target 또는 다른 모델 참조(= chaining 선언)다.",
+      "oneOf": [
+        { "$ref": "#/$defs/inputFromTarget" },
+        { "$ref": "#/$defs/inputFromModel" },
+        { "$ref": "#/$defs/inputFromRepo" }
+      ]
+    },
+    "inputFromTarget": {
+      "description": "공정 target 에서 직접 받는다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "target" },
+        "target": {
+          "description": "공정 target 식별자.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["kind", "target"],
+      "additionalProperties": false
+    },
+    "inputFromModel": {
+      "description": "같은 모듈 안의 다른 모델 출력을 받는다. 모듈 매니페스트에서만 쓰는 표현이다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "model" },
+        "model_id": {
+          "description": "같은 모듈 안의 모델 식별자.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+        }
+      },
+      "required": ["kind", "model_id"],
+      "additionalProperties": false
+    },
+    "inputFromRepo": {
+      "description": "다른 repo 의 모델 출력을 받는다. 모듈 분해가 model 참조를 이 표현으로 다시 쓴다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "repo" },
+        "repo": {
+          "description": "ns/repo 참조.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9._-]*$"
+        }
+      },
+      "required": ["kind", "repo"],
+      "additionalProperties": false
+    },
+    "retrainPolicy": {
+      "description": "재학습 데이터 정책 (9 의무 중 7번, 모델 단위).",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "description": "재학습 방식. full 전체 재학습, adapt 적응.",
+          "enum": ["full", "adapt"]
+        },
+        "data_scope": {
+          "description": "재학습에 쓰는 데이터 범위 선언.",
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_required": {
+          "description": "재학습 데이터 전송에 권리자 승인이 필요한지.",
+          "type": "boolean"
+        }
+      },
+      "required": ["mode", "data_scope", "approval_required"],
+      "additionalProperties": false
+    },
+    "coverageBoundary": {
+      "description": "공통 수준 경계(70/30 흡수). 미선언은 W18 경고이고 스키마 필수가 아니다.",
+      "type": "object",
+      "properties": {
+        "process_types": {
+          "description": "커버하는 공정 유형.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "sensor_config": {
+          "description": "센서 구성(예: 로드셀 4축 합산).",
+          "type": "string",
+          "minLength": 1
+        },
+        "material_conditions": {
+          "description": "소재 조건.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "required": ["process_types", "sensor_config", "material_conditions"],
+      "additionalProperties": false
+    }
+  }
+}

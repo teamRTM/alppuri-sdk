@@ -1,0 +1,39 @@
+manifest_version: "1"
+standard: "0.1"
+id: eddy-screening
+kind: composite
+version: 0.1.0
+owner: demolab
+license: LicenseRef-demolab-eval
+description: 와전류 측정의 감지 범위 확인과 주파수별 대표값 추출 (자체 동작 검사를 통과한 부품만 참조하는 묶음)
+interface:
+  input:
+    description: 사이클 raw 1건
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+      - { name: cycle, description: 채널별 시계열 참조 개수, config: { kind: ref, count: 8 } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+  output:
+    description: 감지 범위 판정과 대표값
+    fields:
+      - { name: passed, description: 감지 범위 통과 여부, config: { kind: cat, categories: ["true", "false"] } }
+      - name: rep_values
+        description: 주파수별 X/Y 대표값
+        fields:
+          - { name: f100k_x, description: 100kHz X 성분, config: { kind: con, min: -2, max: 2, interval: 0.001 } }
+          - { name: f100k_y, description: 100kHz Y 성분, config: { kind: con, min: -2, max: 2, interval: 0.001 } }
+components:
+  val: { ref: demolab/val-sensing-range, version: 0.2.0 }
+  prep: { ref: demolab/prep-rep-value, version: 0.4.1 }
+steps:
+  - use: val
+    input: { serial: $input.serial, cycle: $input.cycle, temperature_c: $input.temperature_c }
+    stop_if: { passed: "false" }
+  - use: prep
+    input: { serial: $input.serial, cycle: $input.cycle, temperature_c: $input.temperature_c }
+output: { passed: $val.passed, rep_values: $prep.rep_values }
+examples:
+  - input: examples/cycle-0873.input.json
+  - from_dataset: { ref: demolab/eddy-current-samples, limit: 5 }
+domain:
+  process: [eddy-current-inspection]

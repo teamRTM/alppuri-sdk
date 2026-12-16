@@ -1,0 +1,32 @@
+manifest_version: "1"
+standard: "0.1"
+id: material-pass-fail
+kind: composite
+version: 0.1.0
+license: LicenseRef-demolab-eval
+description: 와전류 측정에서 소재 양불 판정까지의 레퍼런스 파이프라인
+interface:
+  input:
+    description: 사이클 raw 1건
+    fields:
+      - { name: cycle, description: 채널별 시계열 참조, config: { kind: ref, count: 8 } }
+  output:
+    description: 양불 판정
+    fields:
+      - { name: pass, description: 양불, config: { kind: cat, codelist: judgement-2class } }
+components:
+  prep:  { ref: demolab/prep-rep-value,  version: 0.4.1 }
+  prop:  { ref: demolab/prop-predictor,  version: 0.3.1 }
+  judge: { ref: demolab/pass-fail-judge, version: 0.1.0 }
+steps:
+  - use: prep
+    input: { cycle: $input.cycle }
+  - use: prop
+    input: { rep_values: $prep.rep_values }
+  - use: judge
+    input: $prop
+output: { pass: $judge.pass }
+examples:
+  - input: examples/cycle-0873.input.json
+domain:
+  process: [eddy-current-inspection] # 묶음은 자기 공정 경계만 밝힌다. 부품은 각자 선언한 표준으로 검사된다

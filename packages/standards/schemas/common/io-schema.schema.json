@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/common/io-schema.schema.json",
+  "title": "입출력 스키마 선언 (io-schema)",
+  "description": "모델과 함수의 입출력 필드 선언. config 는 EHM 선례의 con, cat, ref 3유형에 자유 문자열 str 을 더한 4유형이고 depth 마다 description 이 필수다.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "description": "이 스키마가 무엇을 담는지. 자동 카드 생성이 이 문구를 쓴다.",
+      "type": "string",
+      "minLength": 1
+    },
+    "fields": {
+      "description": "최상위 필드 목록. 1000 개가 상한이다(검증 작업량을 묶는다).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": { "$ref": "#/$defs/field" }
+    }
+  },
+  "required": ["description", "fields"],
+  "additionalProperties": false,
+  "$defs": {
+    "field": {
+      "description": "필드 하나. 값 필드(config 보유) 또는 그룹 필드(하위 fields 보유) 둘 중 하나다.",
+      "oneOf": [{ "$ref": "#/$defs/leafField" }, { "$ref": "#/$defs/groupField" }]
+    },
+    "leafField": {
+      "description": "값 필드. config 3유형 중 하나로 값의 범위를 선언한다.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "필드 이름.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "description": {
+          "description": "이 필드의 뜻. depth 마다 필수다.",
+          "type": "string",
+          "minLength": 1
+        },
+        "config": { "$ref": "#/$defs/config" }
+      },
+      "required": ["name", "description", "config"],
+      "additionalProperties": false
+    },
+    "groupField": {
+      "description": "그룹 필드. 하위 필드를 중첩한다.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "그룹 이름.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "description": {
+          "description": "이 그룹의 뜻. depth 마다 필수다.",
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "description": "하위 필드 목록. 1000 개가 상한이다(검증 작업량을 묶는다).",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": { "$ref": "#/$defs/field" }
+        }
+      },
+      "required": ["name", "description", "fields"],
+      "additionalProperties": false
+    },
+    "config": {
+      "description": "값 선언 4유형: con 연속값, cat 카테고리, ref 레퍼런스 개수 (EHM 선례 3유형), str 자유 문자열.",
+      "oneOf": [
+        { "$ref": "#/$defs/continuousConfig" },
+        { "$ref": "#/$defs/categoricalConfig" },
+        { "$ref": "#/$defs/referenceConfig" },
+        { "$ref": "#/$defs/stringConfig" }
+      ]
+    },
+    "continuousConfig": {
+      "description": "con — 연속값. min, max, interval 로 범위를 닫는다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "con" },
+        "min": { "description": "최소값.", "type": "number" },
+        "max": { "description": "최대값.", "type": "number" },
+        "interval": {
+          "description": "허용 간격. 0 보다 커야 한다.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["kind", "min", "max", "interval"],
+      "additionalProperties": false
+    },
+    "categoricalConfig": {
+      "description": "cat — 카테고리. 허용 값 집합을 열거한다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "cat" },
+        "categories": {
+          "description": "허용 카테고리 값 집합.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "required": ["kind", "categories"],
+      "additionalProperties": false
+    },
+    "referenceConfig": {
+      "description": "ref — 레퍼런스. 참조 개수를 선언한다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "ref" },
+        "count": { "description": "참조 개수.", "type": "integer", "minimum": 1 }
+      },
+      "required": ["kind", "count"],
+      "additionalProperties": false
+    },
+    "stringConfig": {
+      "description": "str — 자유 문자열. 범주가 열린 값(시리얼 등). max_length 는 선택 상한이다.",
+      "type": "object",
+      "properties": {
+        "kind": { "const": "str" },
+        "max_length": { "description": "최대 길이(문자 수).", "type": "integer", "minimum": 1 }
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    }
+  }
+}

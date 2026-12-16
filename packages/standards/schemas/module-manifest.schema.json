@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/module-manifest.schema.json",
+  "title": "모듈 매니페스트 (모듈당 1개, models[] 열거)",
+  "description": "뿌리 표준의 원형 형식. 알뿌리는 모델당 repo 1개이므로 이 형식을 모델 매니페스트 N개로 분해해 등재하고, 모듈 전체는 collection 으로 표현한다.",
+  "type": "object",
+  "properties": {
+    "standard_version": {
+      "description": "적합성을 주장하는 규격 버전.",
+      "type": "string",
+      "minLength": 1
+    },
+    "module_id": {
+      "description": "모듈 식별자.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "organization": {
+      "description": "소속 기관 slug. 분해 시 repo 네임스페이스가 된다.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "models": {
+      "description": "모듈이 담은 모델 선언 목록. model_id 는 모듈 안에서 유일하다.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "allOf": [{ "$ref": "common/model-body.schema.json" }],
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "required": ["standard_version", "module_id", "organization", "models"],
+  "additionalProperties": false
+}

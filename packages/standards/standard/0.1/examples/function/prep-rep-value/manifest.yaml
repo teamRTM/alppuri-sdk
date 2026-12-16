@@ -1,0 +1,20 @@
+manifest_version: "1"
+standard: "0.1"
+id: prep-rep-value
+kind: function
+version: 0.4.1
+license: LicenseRef-demolab-eval
+description: 사이클 raw 에서 주파수별 X/Y 대표값을 뽑는다
+interface:
+  input:
+    description: 사이클 raw 1건
+    fields:
+      - { name: cycle, description: 채널별 시계열 참조, config: { kind: ref, count: 8 } }
+  output:
+    description: 주파수별 대표값
+    fields:
+      - { name: f100k_x, description: 100kHz X 성분, config: { kind: con, min: -2, max: 2, interval: 0.001 } }
+run: { build: Dockerfile, port: 8080 }
+examples: [ { input: examples/cycle-0873.input.json } ]
+domain:
+  role: preprocessing          # 코드 목록 function-role: validation | preprocessing | feature-extraction

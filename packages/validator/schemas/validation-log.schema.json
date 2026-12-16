@@ -1,0 +1,925 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/validator/v1/validation-log.schema.json",
+  "title": "검증 결과 로그 (alppuri-validate JSON 출력)",
+  "description": "로컬 실행 결과를 서버 게이트에 함께 내기 위한 형식. summary.verdict 는 findings 에서 계산되는 파생값이라 서버가 재계산해 대조한다.",
+  "type": "object",
+  "properties": {
+    "logVersion": {
+      "description": "로그 형식 버전.",
+      "const": "2"
+    },
+    "standardVersion": {
+      "description": "판정 기록의 표준 버전 — 선언이 밝힌 표준을 검증기가 해석한 값(`0.1.0`), 밝히지 않았으면 `none`, 해석 못 하면 `unknown`(표준 패키지의 recordedStandardVersion).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+    },
+    "validatorVersion": {
+      "description": "판정을 낸 검증기 버전. 재현성 좌표다.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "findings": {
+      "description": "항목별 판정. (ruleId, path, pointer) 순으로 정렬되어 있다.",
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "required": [
+    "logVersion",
+    "standardVersion",
+    "validatorVersion",
+    "target",
+    "summary",
+    "findings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "target": {
+      "description": "무엇을 검사했는가. 파일 해시가 재검 대조의 근거다.",
+      "type": "object",
+      "properties": {
+        "repoType": {
+          "description": "검사 대상 repo 종류.",
+          "enum": ["model", "dataset", "function", "unknown"]
+        },
+        "revision": {
+          "description": "검사 시점 리비전 식별자. 알 수 없으면 빈 문자열.",
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "files": {
+          "description": "검사한 파일 목록(경로 순).",
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/fileMeta"
+          }
+        }
+      },
+      "required": ["repoType", "revision", "files"],
+      "additionalProperties": false
+    },
+    "fileMeta": {
+      "description": "검사한 파일 1건. 본문은 담지 않는다.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "검사 대상 루트 기준 상대 경로.",
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+          "minLength": 1
+        },
+        "sizeBytes": {
+          "description": "파일 크기.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "description": "소문자 hex SHA-256.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "scanSkipped": {
+          "description": "원문 패턴 검사를 건너뛴 사유. 있으면 이 파일에는 R06, R09 판정이 없다(해시는 그대로 남는다).",
+          "enum": ["size_limit", "binary", "read_failed"]
+        }
+      },
+      "required": ["path", "sizeBytes", "sha256"],
+      "additionalProperties": false
+    },
+    "summary": {
+      "description": "findings 에서 계산되는 파생 블록. 손으로 고쳐도 재검이 재계산한다.",
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "description": "업로드 전체 판정.",
+          "enum": ["pass", "pass_with_warnings", "reject"]
+        },
+        "rejectCount": {
+          "description": "reject 등급 실패 건수. server_only 는 포함하지 않는다.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnCount": {
+          "description": "warn 등급 실패 건수.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "infoCount": {
+          "description": "info(참고) 등급 실패 건수. verdict 와 무관하다.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "serverOnlyCount": {
+          "description": "이 지점에서 판정하지 않은 건수.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["verdict", "rejectCount", "warnCount", "infoCount", "serverOnlyCount"],
+      "additionalProperties": false
+    },
+    "finding": {
+      "description": "항목별 판정 1건. 리포트는 \"조항 위반\"이 아니라 \"TC 실패\"로 말한다.",
+      "type": "object",
+      "properties": {
+        "ruleId": {
+          "description": "규칙 카탈로그 id.",
+          "type": "string",
+          "pattern": "^[MRW][0-9]{2}$"
+        },
+        "tc": {
+          "description": "적합성 TC 식별자.",
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "description": "판정 등급.",
+          "enum": ["reject", "warn", "info"]
+        },
+        "status": {
+          "description": "항목별 판정.",
+          "enum": ["pass", "fail", "server_only"]
+        },
+        "messageKo": {
+          "description": "사유 문구. 규칙 카탈로그의 messageKo 를 그대로 옮긴다.",
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "description": "대상 파일 상대 경로. 대상 전체면 빈 문자열.",
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "pointer": {
+          "description": "RFC 6901 JSON Pointer. 문서 전체면 빈 문자열.",
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^(?:/(?:[^/~]|~[01])*){0,64}$"
+        },
+        "detail": {
+          "$ref": "#/$defs/detail"
+        }
+      },
+      "required": ["ruleId", "tc", "level", "status", "messageKo", "path", "pointer", "detail"],
+      "additionalProperties": false
+    },
+    "detail": {
+      "description": "규칙별 구조체. kind 가 분기 축이고 나머지 필드는 kind 마다 다르다. 검사 대상 본문이나 검출된 값 자체는 담지 않는다 — 문자열은 문자 집합과 길이 상한을 지난 값만 온다.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "구조체 종류.",
+          "enum": [
+            "none",
+            "schema-error",
+            "json-parse-error",
+            "manifest-parse-error",
+            "manifest-duplicate",
+            "manifest-required",
+            "manifest-v0-retired",
+            "manifest-kind-mismatch",
+            "manifest-owner-mismatch",
+            "unknown-manifest-version",
+            "unknown-standard-version",
+            "unknown-codelist",
+            "standard-fit",
+            "referenced-file-missing",
+            "unreadable-declaration",
+            "meta-invariant",
+            "label",
+            "signature",
+            "chaining-cycle",
+            "chaining-undeclared-path",
+            "chaining-product-downgrade",
+            "chaining-processing-mismatch",
+            "chaining-lineage",
+            "pattern-match",
+            "license-undeclared",
+            "license-header-mismatch",
+            "dependency-direction",
+            "scanner",
+            "vocabulary",
+            "missing-record",
+            "metrics-misaligned",
+            "doc-format"
+          ]
+        }
+      },
+      "required": ["kind"],
+      "oneOf": [
+        {
+          "title": "none",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "none"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "schema-error",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "schema-error"
+            },
+            "keyword": {
+              "description": "위반한 스키마 키워드.",
+              "type": "string",
+              "maxLength": 256
+            },
+            "schemaPath": {
+              "description": "스키마 안 위반 위치.",
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": ["kind", "keyword", "schemaPath"],
+          "additionalProperties": false
+        },
+        {
+          "title": "json-parse-error",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "json-parse-error"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "manifest-parse-error",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "manifest-parse-error"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "manifest-duplicate",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "manifest-duplicate"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "manifest-required",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "manifest-required"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "manifest-v0-retired",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "manifest-v0-retired"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "manifest-kind-mismatch",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "manifest-kind-mismatch"
+            },
+            "repoKind": {
+              "description": "대상 repo 종류.",
+              "enum": ["model", "dataset", "function"]
+            }
+          },
+          "required": ["kind", "repoKind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "manifest-owner-mismatch",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "manifest-owner-mismatch"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "unknown-manifest-version",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "unknown-manifest-version"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "unknown-standard-version",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "unknown-standard-version"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "unknown-codelist",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "unknown-codelist"
+            },
+            "codelist": {
+              "description": "입출력 cat 필드가 가리킨 코드 목록 id.",
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": ["kind", "codelist"],
+          "additionalProperties": false
+        },
+        {
+          "title": "standard-fit",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "standard-fit"
+            },
+            "reason": {
+              "description": "표준 적합 위반 사유.",
+              "enum": [
+                "value-not-in-codelist",
+                "deprecated-value",
+                "count-below-min",
+                "count-above-max",
+                "required-missing",
+                "integer-out-of-range",
+                "wrong-type"
+              ]
+            },
+            "standardVersion": {
+              "description": "실제로 쓴 표준 버전(예: 0.1.0).",
+              "type": "string",
+              "maxLength": 64
+            },
+            "standardStatus": {
+              "description": "그 표준 버전의 status. 등급을 정한다.",
+              "enum": ["draft", "published"]
+            },
+            "codelist": {
+              "description": "대상 코드 목록 id. 코드 목록 자리가 아니면 null.",
+              "type": ["string", "null"],
+              "maxLength": 64
+            },
+            "value": {
+              "description": "목록 밖 값 또는 폐기 값. 없으면 null.",
+              "type": ["string", "null"],
+              "maxLength": 64
+            },
+            "suggestion": {
+              "description": "비슷한 목록 값 또는 폐기 대체 값. 없으면 null.",
+              "type": ["string", "null"],
+              "maxLength": 64
+            },
+            "min": {
+              "description": "개수 또는 값의 하한. 없으면 null.",
+              "type": ["integer", "null"]
+            },
+            "max": {
+              "description": "개수 또는 값의 상한. 없으면 null.",
+              "type": ["integer", "null"]
+            },
+            "actual": {
+              "description": "실제 개수 또는 정수 값. 없으면 null.",
+              "type": ["integer", "null"]
+            }
+          },
+          "required": [
+            "kind",
+            "reason",
+            "standardVersion",
+            "standardStatus",
+            "codelist",
+            "value",
+            "suggestion",
+            "min",
+            "max",
+            "actual"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "referenced-file-missing",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "referenced-file-missing"
+            },
+            "field": {
+              "description": "선언 안 참조 필드(examples.input 등).",
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": ["kind", "field"],
+          "additionalProperties": false
+        },
+        {
+          "title": "unreadable-declaration",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "unreadable-declaration"
+            },
+            "reason": {
+              "description": "선언을 읽지 못한 사유.",
+              "enum": ["size_limit", "binary", "read_failed"]
+            }
+          },
+          "required": ["kind", "reason"],
+          "additionalProperties": false
+        },
+        {
+          "title": "meta-invariant",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "meta-invariant"
+            },
+            "reason": {
+              "description": "위반 사유.",
+              "enum": ["missing_field", "timestamp_outside_window", "self_referencing_source"]
+            },
+            "field": {
+              "description": "대상 meta 필드 이름.",
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": ["kind", "reason", "field"],
+          "additionalProperties": false
+        },
+        {
+          "title": "label",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "label"
+            },
+            "reason": {
+              "description": "위반 사유.",
+              "enum": ["undeclared", "malformed_label", "label_out_of_declared_set"]
+            },
+            "labels": {
+              "description": "문제가 된 레이블 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "required": ["kind", "reason", "labels"],
+          "additionalProperties": false
+        },
+        {
+          "title": "signature",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "signature"
+            },
+            "functionId": {
+              "description": "대상 function 식별자.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "reason": {
+              "description": "위반 사유.",
+              "enum": ["missing_field", "frozen_incompatible_change"]
+            },
+            "expectedFields": {
+              "description": "의무 인터페이스가 요구하는 필드.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "declaredFields": {
+              "description": "선언에 있던 필드.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "required": ["kind", "functionId", "reason", "expectedFields", "declaredFields"],
+          "additionalProperties": false
+        },
+        {
+          "title": "chaining-cycle",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "chaining-cycle"
+            },
+            "cycle": {
+              "description": "순환을 이루는 노드 배열.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "required": ["kind", "cycle"],
+          "additionalProperties": false
+        },
+        {
+          "title": "chaining-undeclared-path",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "chaining-undeclared-path"
+            },
+            "from": {
+              "description": "상류 노드.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "to": {
+              "description": "하류 노드.",
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": ["kind", "from", "to"],
+          "additionalProperties": false
+        },
+        {
+          "title": "chaining-product-downgrade",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "chaining-product-downgrade"
+            },
+            "declaredLevel": {
+              "description": "선언된 생산품 식별 수준.",
+              "enum": ["L1", "L2", "L3"]
+            },
+            "computedLevel": {
+              "description": "상류에서 계산된 수준.",
+              "enum": ["L1", "L2", "L3"]
+            },
+            "sources": {
+              "description": "계산 근거가 된 상류 노드 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "required": ["kind", "declaredLevel", "computedLevel", "sources"],
+          "additionalProperties": false
+        },
+        {
+          "title": "chaining-processing-mismatch",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "chaining-processing-mismatch"
+            },
+            "functionId": {
+              "description": "전처리 function 식별자.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "version": {
+              "description": "봉투가 말한 버전.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "reason": {
+              "description": "불일치 사유.",
+              "enum": ["unknown_function", "version_mismatch"]
+            },
+            "declaredVersions": {
+              "description": "선언된 버전 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "required": ["kind", "functionId", "version", "reason", "declaredVersions"],
+          "additionalProperties": false
+        },
+        {
+          "title": "chaining-lineage",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "chaining-lineage"
+            },
+            "sourceUnitId": {
+              "description": "원천 unit 식별자.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "missingMetaFields": {
+              "description": "빠진 meta 필드 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "droppedLineage": {
+              "description": "끊긴 계보 항목 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "required": ["kind", "sourceUnitId", "missingMetaFields", "droppedLineage"],
+          "additionalProperties": false
+        },
+        {
+          "title": "pattern-match",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "pattern-match"
+            },
+            "patternId": {
+              "description": "검출 패턴 식별자. 검출된 값 자체는 담지 않는다.",
+              "type": "string",
+              "maxLength": 256
+            },
+            "occurrences": {
+              "description": "검출 건수.",
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": ["kind", "patternId", "occurrences"],
+          "additionalProperties": false
+        },
+        {
+          "title": "license-undeclared",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "license-undeclared"
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "title": "license-header-mismatch",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "license-header-mismatch"
+            },
+            "declared": {
+              "description": "선언된 라이선스 식별자.",
+              "type": "string",
+              "maxLength": 128
+            },
+            "found": {
+              "description": "파일 헤더에서 찾은 값. 없으면 null.",
+              "type": ["string", "null"],
+              "maxLength": 128
+            }
+          },
+          "required": ["kind", "declared", "found"],
+          "additionalProperties": false
+        },
+        {
+          "title": "dependency-direction",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "dependency-direction"
+            },
+            "from": {
+              "description": "import 하는 쪽.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "to": {
+              "description": "import 되는 쪽.",
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": ["kind", "from", "to"],
+          "additionalProperties": false
+        },
+        {
+          "title": "scanner",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "scanner"
+            },
+            "code": {
+              "description": "스캐너 사유 코드.",
+              "type": "string",
+              "maxLength": 256
+            },
+            "severity": {
+              "description": "심각도.",
+              "enum": ["low", "medium", "high"]
+            }
+          },
+          "required": ["kind", "code", "severity"],
+          "additionalProperties": false
+        },
+        {
+          "title": "vocabulary",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "vocabulary"
+            },
+            "found": {
+              "description": "쓰인 어휘.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "preferred": {
+              "description": "권장 어휘.",
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "required": ["kind", "found", "preferred"],
+          "additionalProperties": false
+        },
+        {
+          "title": "missing-record",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "missing-record"
+            },
+            "missing": {
+              "description": "빠진 기록 항목 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 256
+              }
+            }
+          },
+          "required": ["kind", "missing"],
+          "additionalProperties": false
+        },
+        {
+          "title": "metrics-misaligned",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "metrics-misaligned"
+            },
+            "task": {
+              "description": "과제 종류.",
+              "type": "string",
+              "maxLength": 64
+            },
+            "misaligned": {
+              "description": "과제와 정합하지 않는 지표 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          },
+          "required": ["kind", "task", "misaligned"],
+          "additionalProperties": false
+        },
+        {
+          "title": "doc-format",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "구조체 종류.",
+              "const": "doc-format"
+            },
+            "issues": {
+              "description": "양식 이탈 목록.",
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "description": "목록 항목. 노출 규약(문자 집합, 길이 상한)을 지난 값만 담긴다.",
+                "type": "string",
+                "maxLength": 256
+              }
+            }
+          },
+          "required": ["kind", "issues"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+manifest_version: "1"
+standard: "0.1"
+id: pass-fail-judge
+kind: model
+version: 0.1.0
+owner: demolab                      # 선택. 적으면 저장소 namespace 와 같아야 한다
+license: LicenseRef-demolab-eval
+description: 예측 물성으로 소재 양불을 판정한다
+
+interface:
+  input:
+    description: 예측 물성
+    fields:
+      - { name: yield_mpa,   description: 항복강도(MPa), config: { kind: con, min: 100, max: 800, interval: 0.1 } }
+      - { name: tensile_mpa, description: 인장강도(MPa), config: { kind: con, min: 200, max: 1000, interval: 0.1 } }
+  output:
+    description: 판정
+    fields:
+      # 범주를 손으로 적지 않고 표준 코드 목록을 가리킨다 — 값 집합과 개수가 표준에서 온다
+      - { name: pass,   description: 양불, config: { kind: cat, codelist: judgement-2class } }
+      - { name: reason, description: 판정 근거, config: { kind: str, max_length: 200 } }
+
+run:
+  build: Dockerfile
+  port: 8080
+  protocol: http-json
+  timeout_seconds: 30
+
+examples:
+  - input: examples/coil-078.input.json
+    expect: examples/coil-078.output.json
+    tolerance: 0.05
+
+domain:                             # 표준 0.1 의 model 프로필이 검사한다
+  product_level: L1                 # 코드 목록 product-level, 정확히 1개
+  process: [eddy-current-inspection] # 코드 목록 process-type, 1~3개 (공통 수준 경계: 공정)
+  sensors:
+    types: [eddy-current-probe]     # 코드 목록 sensor-type, 1~16개 (공통 수준 경계: 센서 구성)
+    channels: 8                     # 정수 1~64
+  materials: [SPCC]                 # 코드 목록 material-class, 0~8개 (공통 수준 경계: 소재 조건)
+  labels: [OK, NG]                  # 허용 레이블 집합, 2~64개, 자유 값
+  retrain:
+    modes: [full, adapt]            # 코드 목록 retrain-mode, 1~2개
+  semantic_id: ""                   # AAS(Asset Administration Shell) 정합 예약, 비워도 통과
+
+x-demolab:                           # 확장. 검사하지 않고 집계만 한다
+  variant: { material: SPCC-1.2t, site: edge-01 }

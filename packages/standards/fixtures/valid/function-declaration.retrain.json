@@ -1,0 +1,50 @@
+{
+  "standard_version": "v0.1-draft",
+  "function_id": "retrain",
+  "version": "0.1.0",
+  "kind": "validation",
+  "applicable_profiles": ["press-load-timeseries-v1"],
+  "input": {
+    "description": "재학습 요청 (retrain(model_id, data, mode)).",
+    "fields": [
+      {
+        "name": "model_id",
+        "description": "재학습 대상 모델 식별자.",
+        "config": {
+          "kind": "cat",
+          "categories": ["press-crack-detector"]
+        }
+      },
+      {
+        "name": "data",
+        "description": "재학습 데이터 참조 개수.",
+        "config": {
+          "kind": "ref",
+          "count": 1
+        }
+      },
+      {
+        "name": "mode",
+        "description": "재학습 방식.",
+        "config": {
+          "kind": "cat",
+          "categories": ["full", "adapt"]
+        }
+      }
+    ]
+  },
+  "output": {
+    "description": "재학습 접수 결과.",
+    "fields": [
+      {
+        "name": "accepted",
+        "description": "접수 여부.",
+        "config": {
+          "kind": "cat",
+          "categories": ["true", "false"]
+        }
+      }
+    ]
+  },
+  "license": "Apache-2.0"
+}

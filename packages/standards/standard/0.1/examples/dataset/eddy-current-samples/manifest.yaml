@@ -1,0 +1,17 @@
+manifest_version: "1"
+standard: "0.1"
+id: eddy-current-samples
+kind: dataset
+version: 0.1.0
+license: CC-BY-4.0
+description: 와전류 검사 이벤트 참조 데이터
+interface:
+  output:
+    description: 검사 이벤트 1건
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+data: { files: data/*.jsonl, format: jsonl }
+domain:
+  product_level: L1                  # 코드 목록 product-level, 정확히 1개 (필수)
+  process: [eddy-current-inspection] # 코드 목록 process-type, 1~3개 (필수)
+  sensors: { types: [eddy-current-probe] }

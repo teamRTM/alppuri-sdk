@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/manifest-v0.schema.json",
+  "title": "산출물 선언 문법 v0 (repo 루트 manifest.yaml 또는 manifest.json)",
+  "description": "표준 규격 버전과 다른 축의 느슨한 선언 문법. 최상위 필드는 닫혀 있고 extra 는 검사하지 않는다. kind 별 필수 필드는 조건부로 강제한다.",
+  "type": "object",
+  "properties": {
+    "manifest_version": {
+      "description": "선언 문법 버전. 표준 규격 버전(standard_version)과 다른 축이다.",
+      "const": "0"
+    },
+    "id": {
+      "description": "산출물 식별자.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+    },
+    "kind": {
+      "description": "산출물 종류. repo 종류와 맞아야 한다(dataset=dataset, function과 generator=function, model과 composite=model).",
+      "enum": ["dataset", "function", "model", "generator", "composite"]
+    },
+    "version": {
+      "description": "산출물 버전 (semver).",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "owner": {
+      "description": "소속 org. 선택이고, 적었으면 repo namespace 와 같아야 한다.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "license": {
+      "description": "SPDX 식별자 또는 LicenseRef-*.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "description": {
+      "description": "한 줄 설명. 카드 자동 생성이 쓴다.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "interface": {
+      "$ref": "#/$defs/interface"
+    },
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "data": {
+      "$ref": "#/$defs/data"
+    },
+    "examples": {
+      "description": "예제 목록. 실행형과 composite 는 1개 이상이 필수다.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/example"
+      }
+    },
+    "components": {
+      "description": "composite 가 조립하는 산출물 참조. 키는 단계에서 부르는 이름이다.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "steps": {
+      "description": "composite 의 실행 단계. 순서가 있고 앞 단계만 참조한다.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "output": {
+      "description": "composite 의 최종 출력 배선(필드 이름 → $단계.필드).",
+      "type": "object"
+    },
+    "extra": {
+      "description": "과제가 적고 싶은 모든 것. 검증하지 않는다.",
+      "type": "object"
+    }
+  },
+  "required": ["manifest_version", "id", "kind", "version", "license", "description", "interface"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dataset"
+          }
+        },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/properties/data"
+          }
+        },
+        "required": ["data"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": ["function", "model", "generator"]
+          }
+        },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": {
+          "interface": {
+            "$ref": "#/$defs/interfaceWithInput"
+          },
+          "run": {
+            "$ref": "#/properties/run"
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/fileExample"
+            }
+          }
+        },
+        "required": ["run", "examples"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "composite"
+          }
+        },
+        "required": ["kind"]
+      },
+      "then": {
+        "properties": {
+          "interface": {
+            "$ref": "#/$defs/interfaceWithInput"
+          },
+          "components": {
+            "$ref": "#/properties/components"
+          },
+          "steps": {
+            "$ref": "#/properties/steps"
+          },
+          "output": {
+            "$ref": "#/properties/output"
+          },
+          "examples": {
+            "$ref": "#/properties/examples"
+          }
+        },
+        "required": ["components", "steps", "output", "examples"]
+      }
+    }
+  ],
+  "$defs": {
+    "dataFilePattern": {
+      "description": "data.files 한 항목. 경로 또는 세그먼트 안 `*`, `?` glob. 128자, `*` 4개까지.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^*]*(?:\\*[^*]*){0,4}$"
+    },
+    "interface": {
+      "description": "입출력 선언. 필드 문법은 io-schema 다. dataset 은 output 만(레코드 모양).",
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "common/io-schema.schema.json"
+        },
+        "output": {
+          "$ref": "common/io-schema.schema.json"
+        }
+      },
+      "required": ["output"],
+      "additionalProperties": false
+    },
+    "interfaceWithInput": {
+      "description": "input 이 필수인 입출력 선언(실행형과 composite).",
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "common/io-schema.schema.json"
+        }
+      },
+      "required": ["input"]
+    },
+    "run": {
+      "description": "실행 방법. 허브가 build 의 Dockerfile 을 빌드하고 port 에 POST /invoke 를 보낸다.",
+      "type": "object",
+      "properties": {
+        "build": {
+          "description": "repo 안 Dockerfile 경로.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "port": {
+          "description": "컨테이너 포트.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "protocol": {
+          "description": "호출 규약.",
+          "enum": ["http-json"]
+        },
+        "timeout_seconds": {
+          "description": "호출 1건의 시한(초).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        }
+      },
+      "required": ["build", "port"],
+      "additionalProperties": false
+    },
+    "data": {
+      "description": "dataset 의 파일 위치와 형식.",
+      "type": "object",
+      "properties": {
+        "files": {
+          "description": "repo 안 파일 경로 또는 glob. 1개 이상 매칭돼야 한다. 대조 작업량을 묶으려고 패턴은 128자, `*` 는 4개까지다.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/dataFilePattern"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/dataFilePattern"
+              }
+            }
+          ]
+        },
+        "format": {
+          "description": "파일 형식.",
+          "enum": ["jsonl", "csv"]
+        }
+      },
+      "required": ["files", "format"],
+      "additionalProperties": false
+    },
+    "example": {
+      "description": "예제 1건. input 과 expect 는 repo 안 파일 경로다. composite 는 from_dataset 도 쓸 수 있다.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "description": "예제 입력 파일 경로.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "expect": {
+          "description": "기대 출력 파일 경로(선택).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "tolerance": {
+          "description": "con 필드의 상대 오차(선택).",
+          "type": "number",
+          "minimum": 0
+        },
+        "from_dataset": {
+          "$ref": "#/$defs/datasetSample"
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "fileExample": {
+      "description": "실행형 예제. input 파일이 필수다.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": ["input"]
+    },
+    "datasetSample": {
+      "description": "dataset 산출물에서 예제를 뽑는다.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "description": "namespace/repo 참조.",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "limit": {
+          "description": "뽑을 건수.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": ["ref"],
+      "additionalProperties": false
+    },
+    "component": {
+      "description": "composite 부품 참조.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "description": "namespace/repo 참조.",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "version": {
+          "description": "부품 버전 (semver).",
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      },
+      "required": ["ref", "version"],
+      "additionalProperties": false
+    },
+    "step": {
+      "description": "composite 실행 단계 1건.",
+      "type": "object",
+      "properties": {
+        "use": {
+          "description": "components 의 키.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "input": {
+          "description": "입력 배선. 객체(필드 → $x.필드) 또는 $x 통째 전달.",
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\$[A-Za-z_][A-Za-z0-9_]*$"
+            }
+          ]
+        },
+        "stop_if": {
+          "description": "조건이 맞으면 이후 단계를 건너뛴다(선택).",
+          "type": "object"
+        }
+      },
+      "required": ["use"],
+      "additionalProperties": false
+    }
+  }
+}

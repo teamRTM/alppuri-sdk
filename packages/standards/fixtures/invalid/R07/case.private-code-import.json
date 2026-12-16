@@ -1,0 +1,21 @@
+{
+  "case": "R07-private-code-import",
+  "ruleId": "R07",
+  "descriptionKo": "공개 예정 repo 가 허브 상용 모듈(과금, 테넌시)을 import 한다.",
+  "expectedFinding": "의존성 방향 위반: 공개물이 비공개 코드를 import",
+  "serverContext": {
+    "repo": "altim/press-crack-detector",
+    "declaredLicense": "Apache-2.0",
+    "files": [
+      {
+        "path": "src/serve.py",
+        "imports": ["alppuri.billing.meter", "alppuri.tenancy.context"]
+      },
+      {
+        "path": "src/model.py",
+        "imports": ["numpy", "onnxruntime"]
+      }
+    ],
+    "privateModulePrefixes": ["alppuri.billing", "alppuri.tenancy", "alppuri.policy"]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "standard_version": "v0.1-draft",
+  "function_id": "load-window-extractor",
+  "version": "0.4.1",
+  "kind": "preprocessing",
+  "applicable_profiles": ["press-load-timeseries-v1", "weld-current-v1"],
+  "input": {
+    "description": "전처리 입력 봉투 참조.",
+    "fields": [
+      {
+        "name": "window",
+        "description": "시간창 묶음.",
+        "fields": [
+          {
+            "name": "length",
+            "description": "구간 길이(초).",
+            "config": {
+              "kind": "con",
+              "min": 1,
+              "max": 600,
+              "interval": 1
+            }
+          },
+          {
+            "name": "reference_count",
+            "description": "참조 레코드 개수.",
+            "config": {
+              "kind": "ref",
+              "count": 3
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "output": {
+    "description": "추출된 특징.",
+    "fields": [
+      {
+        "name": "peak_load",
+        "description": "구간 최대 하중.",
+        "config": {
+          "kind": "con",
+          "min": 0,
+          "max": 500,
+          "interval": 0.1
+        }
+      }
+    ]
+  },
+  "license": "Apache-2.0"
+}

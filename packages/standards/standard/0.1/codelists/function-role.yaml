@@ -1,0 +1,20 @@
+id: function-role
+title: 함수 역할
+description: function, generator 산출물의 역할(9 의무 인터페이스의 의무 4, 5)
+values:
+  - id: validation
+    name: 검증
+    since: '0.1'
+    description: '입력 데이터나 다른 산출물의 출력이 정해진 조건(값 범위, 형식, 결측)을 지키는지 판정해 통과 여부와 사유를 돌려주는 함수. 값을 바꾸지 않고 판정만 한다. 예: 센서 측정 범위 검사(표본 val-sensing-range)'
+  - id: preprocessing
+    name: 전처리
+    since: '0.1'
+    description: '원시 측정값을 뒤 단계가 받는 모양으로 바꾸는 함수(정렬, 보간, 잡음 제거, 대표값 추출). 예: 사이클 raw 에서 주파수별 X, Y 대표값을 뽑는 함수(표본 prep-rep-value)'
+  - id: feature-extraction
+    name: 특징 추출
+    since: '0.1'
+    description: '신호나 전처리 결과에서 학습과 판정에 쓰는 파생 지표(통계량, 주파수 성분, 형상 지표)를 계산하는 함수. 출력이 원 신호의 모양을 따르면 preprocessing, 새 지표를 만들면 feature-extraction 으로 가른다'
+  - id: synthesis
+    name: 합성 데이터 생성
+    since: '0.1'
+    description: '실제 측정을 흉내 낸 합성 데이터를 만드는 역할. generator 산출물이 쓴다. 예: 와전류 사이클 합성기(표본 synthetic-generator)'

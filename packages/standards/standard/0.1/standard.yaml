@@ -1,0 +1,7 @@
+# 표준 0.1 버전 메타. status 한 값이 목록 밖 값과 개수 위반의 등급을 정한다
+# (draft = 경고, published = 차단, 설계 manifest-standard-v1 5절). 발행 전환은 발행 절차가 한다.
+version: 0.1.0
+status: draft
+title: 알뿌리 산출물 표준 0.1
+# 이 버전이 발행되면 선언 필수 org 의 선언 문법 v0 이 은퇴한다(결정 5, M01 manifest-v0-retired).
+retires_manifest_v0: true

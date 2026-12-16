@@ -1,0 +1,12 @@
+id: judgement-2class
+title: 양불 2분류
+description: 합격과 불합격 두 값의 판정 결과
+values:
+  - id: OK
+    name: 양품
+    since: '0.1'
+    description: '판정 기준을 만족해 다음 공정이나 출하로 보내는 생산품. 두 값만 쓰는 판정 출력의 합격 쪽이다'
+  - id: NG
+    name: 불량
+    since: '0.1'
+    description: '판정 기준을 벗어나 재작업, 격리, 폐기 대상이 되는 생산품. 두 값만 쓰는 판정 출력의 불합격 쪽이다'

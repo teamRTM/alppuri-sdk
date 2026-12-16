@@ -1,0 +1,32 @@
+manifest_version: "1"
+standard: "0.1"
+id: pass-fail-judge
+kind: model
+version: 0.1.0
+owner: demolab
+license: LicenseRef-demolab-eval
+description: 물성 4종으로 소재 양불을 판정하고 근거를 낸다
+interface:
+  input:
+    description: 예측 물성 4종
+    fields:
+      - { name: yield_mpa, description: 항복강도(MPa), config: { kind: con, min: 100, max: 800, interval: 0.1 } }
+      - { name: tensile_mpa, description: 인장강도(MPa), config: { kind: con, min: 200, max: 1000, interval: 0.1 } }
+      - { name: elongation_pct, description: 연신율(%), config: { kind: con, min: 0, max: 80, interval: 0.1 } }
+      - { name: n_value, description: 가공경화지수, config: { kind: con, min: 0, max: 1, interval: 0.001 } }
+  output:
+    description: 양불과 근거
+    fields:
+      - { name: pass, description: 양불, config: { kind: cat, categories: [OK, NG] } }
+      - { name: reason, description: 판정 근거, config: { kind: str, max_length: 200 } }
+run:
+  build: Dockerfile
+  port: 8080
+  protocol: http-json
+  timeout_seconds: 30
+examples:
+  - input: examples/props-078.input.json
+domain:
+  product_level: L1
+  process: [eddy-current-inspection]
+  labels: [OK, NG]

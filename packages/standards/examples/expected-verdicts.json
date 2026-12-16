@@ -1,0 +1,409 @@
+{
+  "comment": "표본 전수 기대 판정 표. 정적 축은 허브 게이트와 이미지 check, 동작 축(컨테이너 동작 검사 ACT, dataset 레코드 검사 DS, 묶음 검사 CP)은 docker 어댑터(이미지)와 k8s 어댑터(허브)가 이 표와 같아야 한다. behavior 가 null 인 표본은 정적으로 거부돼 허브도 동작 검사를 넣지 않는 선언이다. 묶음의 부품은 manifest-v<n>/<번호> 바로 아래 표본이다. 디스크의 표본 디렉토리와 이 목록은 정확히 일치해야 하고, 값은 허브 판정 본문이 낸 것이다(apps/api/src/action-check/verdict-table.test.ts).",
+  "samples": [
+    {
+      "path": "manifest-v0/sample/eddy-current-samples",
+      "repoKind": "dataset",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v0/sample/invalid/composite-missing-output",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "CP-01",
+          "code": "composite_component_unresolved",
+          "location": "{\"alias\":\"prop\",\"ref\":\"demolab/prop-predictor\",\"code\":\"not-verified\"}"
+        }
+      }
+    },
+    {
+      "path": "manifest-v0/sample/invalid/composite-private-ref",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "CP-01",
+          "code": "composite_component_unresolved",
+          "location": "{\"alias\":\"prop\",\"ref\":\"other-lab/prop-predictor-private\",\"code\":\"unresolvable\"}"
+        }
+      }
+    },
+    {
+      "path": "manifest-v0/sample/invalid/composite-typo-reference",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "CP-01",
+          "code": "composite_component_unresolved",
+          "location": "{\"alias\":\"prop\",\"ref\":\"demolab/prop-predictor\",\"code\":\"not-verified\"}"
+        }
+      }
+    },
+    {
+      "path": "manifest-v0/sample/invalid/composite-wide-range",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "CP-01",
+          "code": "composite_component_unresolved",
+          "location": "{\"alias\":\"prop\",\"ref\":\"demolab/prop-predictor\",\"code\":\"not-verified\"}"
+        }
+      }
+    },
+    {
+      "path": "manifest-v0/sample/invalid/missing-example",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": [
+          "M02|examples/coil-078.input.json|/examples/0/input",
+          "M02|examples/coil-078.output.json|/examples/0/expect"
+        ]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v0/sample/invalid/missing-output",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/interface/output"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v0/sample/invalid/typo-field",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/licence"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v0/sample/material-pass-fail",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "CP-01",
+          "code": "composite_component_unresolved",
+          "location": "{\"alias\":\"prop\",\"ref\":\"demolab/prop-predictor\",\"code\":\"not-verified\"}"
+        }
+      }
+    },
+    {
+      "path": "manifest-v0/sample/pass-fail-judge",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v0/sample/prep-rep-value",
+      "repoKind": "function",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v0/sample/prop-predictor",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "ACT-04",
+          "code": "output_schema_mismatch",
+          "location": "/yield_mpa"
+        }
+      }
+    },
+    {
+      "path": "manifest-v0/sample/synthetic-generator",
+      "repoKind": "function",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v0/sample/val-sensing-range",
+      "repoKind": "function",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/eddy-current-samples",
+      "repoKind": "dataset",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/eddy-screening",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/invalid/categories-and-codelist",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/interface/output/fields/0/config"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/domain-array",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/domain"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/extra-block",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/extra"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/missing-standard",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/standard"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/numeric-standard",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/standard"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/patch-standard",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/standard"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/unknown-codelist",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/interface/output/fields/0/config/codelist"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/unknown-manifest-version",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/manifest_version"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/unknown-standard-version",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/standard"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/invalid/unknown-top-level",
+      "repoKind": "model",
+      "static": {
+        "rejected": true,
+        "rejectFindings": ["M01|manifest.yaml|/licence"]
+      },
+      "behavior": null
+    },
+    {
+      "path": "manifest-v1/sample/judged-coil-samples",
+      "repoKind": "dataset",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/material-pass-fail",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "CP-01",
+          "code": "composite_component_unresolved",
+          "location": "{\"alias\":\"prop\",\"ref\":\"demolab/prop-predictor\",\"code\":\"not-verified\"}"
+        }
+      }
+    },
+    {
+      "path": "manifest-v1/sample/pass-fail-judge",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/pass-fail-judge-codelist",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/prep-rep-value",
+      "repoKind": "function",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/prop-predictor",
+      "repoKind": "model",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "fail",
+        "failure": {
+          "tc": "ACT-04",
+          "code": "output_schema_mismatch",
+          "location": "/yield_mpa"
+        }
+      }
+    },
+    {
+      "path": "manifest-v1/sample/synthetic-generator",
+      "repoKind": "function",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    },
+    {
+      "path": "manifest-v1/sample/val-sensing-range",
+      "repoKind": "function",
+      "static": {
+        "rejected": false,
+        "rejectFindings": []
+      },
+      "behavior": {
+        "verdict": "pass",
+        "failure": null
+      }
+    }
+  ]
+}

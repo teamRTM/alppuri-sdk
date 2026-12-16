@@ -1,0 +1,26 @@
+# generator 프로필. function 과 같은 모양이고 역할은 합성(synthesis)이다.
+kind: generator
+fields:
+  domain.role:
+    required: true
+    codelist: function-role
+    min: 1
+    max: 1
+    description: '생성기의 역할 하나. 합성 데이터를 만드는 synthesis 를 적는다'
+    why: '역할에 따라 입출력의 기대 모양과 묶음 안의 자리(앞 단계 전처리, 뒤 단계 검증)가 갈린다. 역할로 산출물을 찾고 조립하게 한다'
+    example: 'synthesis'
+  domain.process:
+    required: false
+    codelist: process-type
+    min: 1
+    max: 3
+    description: '합성 데이터가 흉내 내는 공정. 공정에 매이지 않으면 적지 않는다'
+    why: '공통 수준 경계의 공정 축이다. 같은 공정 값을 가진 산출물끼리 재사용과 조합을 찾고, 다른 공정에 잘못 쓰이는 것을 막는다'
+    example: '[eddy-current-inspection]'
+  domain.semantic_id:
+    reserved: true
+    description: 'AAS(Asset Administration Shell) semantic ID 를 적는 예약 자리. 문자열이고 빈 문자열도 받는다'
+    why: 'AAS 와 장기적으로 정합하려고 자리만 먼저 둔다. 0.1 은 값을 검사하지 않는다'
+    example: '""'
+interface:
+  cat.codelist: allowed

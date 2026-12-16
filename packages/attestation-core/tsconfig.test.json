@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  // 빌드 tsconfig(`tsconfig.json`)는 `src/` 만 emit 한다. 테스트는 dist 를 오염시키지 않아야
+  // 하지만 타입 검사는 받아야 하므로 이 프로젝트가 따로 본다.
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

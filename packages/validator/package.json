@@ -1,0 +1,34 @@
+{
+  "name": "@alppuri/validator",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "alppuri-validate": "./bin/alppuri-validate.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schemas/*.json": "./schemas/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "schemas",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@alppuri/attestation-core": "workspace:*",
+    "@alppuri/standards": "workspace:*",
+    "ajv": "8.20.0",
+    "yaml": "2.9.0"
+  }
+}

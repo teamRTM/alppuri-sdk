@@ -1,0 +1,21 @@
+{
+  "manifest_version": "0",
+  "id": "eddy-current-samples",
+  "kind": "dataset",
+  "version": "0.1.0",
+  "license": "CC-BY-4.0",
+  "description": "와전류 검사 이벤트 참조 데이터",
+  "interface": {
+    "output": {
+      "description": "사이클 1건의 레코드",
+      "fields": [
+        {
+          "name": "temperature_c",
+          "description": "측정 온도(℃)",
+          "config": { "kind": "con", "min": -10, "max": 80, "interval": 0.1 }
+        }
+      ]
+    }
+  },
+  "data": { "files": "data/missing.jsonl", "format": "jsonl" }
+}

@@ -1,0 +1,12 @@
+id: retrain-mode
+title: 재학습 방식
+description: 모델의 재학습 데이터 정책(9 의무 인터페이스의 의무 7)
+values:
+  - id: full
+    name: 전체 재학습
+    description: '주기적으로 모은 데이터 전체로 모델을 처음부터 다시 학습하는 방식. 예: 주기 파괴시험 결과가 쌓이면 다시 학습(표본 prop-predictor)'
+    since: '0.1'
+  - id: adapt
+    name: 적응 학습
+    description: '현장 이설, 센서 교체 같은 조건 변화 뒤 소량 데이터로 기존 모델을 맞추는 방식(fine-tuning, calibration)'
+    since: '0.1'

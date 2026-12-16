@@ -1,0 +1,39 @@
+manifest_version: "0"
+id: material-pass-fail
+kind: composite
+version: 0.1.0
+owner: demolab
+license: LicenseRef-demolab-eval
+description: 와전류 측정에서 소재 양불 판정까지의 레퍼런스 파이프라인
+interface:
+  input:
+    description: 사이클 raw 1건
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+      - { name: cycle, description: 채널별 시계열 참조 개수, config: { kind: ref, count: 8 } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+  output:
+    description: 양불과 물성
+    fields:
+      - { name: pass, description: 양불, config: { kind: cat, categories: [OK, NG] } }
+      - { name: reason, description: 판정 근거, config: { kind: str, max_length: 200 } }
+      - { name: yield_mpa, description: 항복강도(MPa), config: { kind: con, min: 100, max: 800, interval: 0.1 } }
+components:
+  val: { ref: demolab/val-sensing-range, version: 0.2.0 }
+  prep: { ref: demolab/prep-rep-value, version: 0.4.1 }
+  prop: { ref: other-lab/prop-predictor-private, version: 0.3.1 }
+  judge: { ref: demolab/pass-fail-judge, version: 0.1.0 }
+steps:
+  - use: val
+    input: { serial: $input.serial, cycle: $input.cycle, temperature_c: $input.temperature_c }
+    stop_if: { passed: "false" }
+  - use: prep
+    input: { serial: $input.serial, cycle: $input.cycle, temperature_c: $input.temperature_c }
+  - use: prop
+    input: { rep_values: $prep.rep_values, temperature_c: $input.temperature_c }
+  - use: judge
+    input: $prop
+output: { pass: $judge.pass, reason: $judge.reason, yield_mpa: $prop.yield_mpa }
+examples:
+  - input: examples/cycle-0873.input.json
+  - from_dataset: { ref: demolab/eddy-current-samples, limit: 5 }

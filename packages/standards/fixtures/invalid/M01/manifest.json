@@ -1,0 +1,22 @@
+{
+  "manifest_version": "0",
+  "id": "prop-predictor",
+  "kind": "model",
+  "version": "0.3.1",
+  "license": "CC-BY-4.0",
+  "description": "대표값과 온도로 물성을 예측한다",
+  "interface": {
+    "input": {
+      "description": "대표값과 온도",
+      "fields": [
+        {
+          "name": "temperature_c",
+          "description": "측정 온도(℃)",
+          "config": { "kind": "con", "min": -10, "max": 80, "interval": 0.1 }
+        }
+      ]
+    }
+  },
+  "run": { "build": "Dockerfile", "port": 8080 },
+  "examples": [{ "input": "examples/a.input.json" }]
+}

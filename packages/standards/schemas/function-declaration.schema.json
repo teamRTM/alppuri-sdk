@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standards.rtm.ai/alppuri/v0.1-draft/function-declaration.schema.json",
+  "title": "function 선언 (repo 정본 function.json)",
+  "description": "검증, 전처리 함수 repo 1개의 정본 선언. 봉투 meta.processing[] 이 이 선언의 function_id 와 version 을 참조한다.",
+  "type": "object",
+  "properties": {
+    "standard_version": {
+      "description": "적합성을 주장하는 규격 버전.",
+      "type": "string",
+      "minLength": 1
+    },
+    "function_id": {
+      "description": "함수 식별자. 9 의무 인터페이스 이름이면 그 시그니처와 일치해야 한다(불일치는 R04).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+    },
+    "version": {
+      "description": "함수 버전 (semver).",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "kind": {
+      "description": "함수 종류.",
+      "enum": ["validation", "preprocessing"]
+    },
+    "applicable_profiles": {
+      "description": "적용 가능한 데이터 프로파일 식별자 목록.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "input": { "$ref": "common/io-schema.schema.json" },
+    "output": { "$ref": "common/io-schema.schema.json" },
+    "license": {
+      "description": "이 선언이 속한 라이선스 영역. 미선언은 스키마 실패가 아니라 R12 소관이다.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "standard_version",
+    "function_id",
+    "version",
+    "kind",
+    "applicable_profiles",
+    "input",
+    "output"
+  ],
+  "additionalProperties": false
+}

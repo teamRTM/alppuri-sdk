@@ -1,0 +1,32 @@
+manifest_version: "1"
+standard: "0.1"
+id: prep-rep-value
+kind: function
+version: 0.4.1
+owner: demolab
+license: LicenseRef-demolab-eval
+description: 사이클 raw 에서 주파수별 X/Y 대표값을 뽑는다
+interface:
+  input:
+    description: 사이클 raw 1건
+    fields:
+      - { name: serial, description: 소재 시리얼, config: { kind: str, max_length: 32 } }
+      - { name: cycle, description: 채널별 시계열 참조 개수, config: { kind: ref, count: 8 } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+  output:
+    description: 주파수별 대표값
+    fields:
+      - name: rep_values
+        description: 주파수별 X/Y 대표값
+        fields:
+          - { name: f100k_x, description: 100kHz X 성분, config: { kind: con, min: -2, max: 2, interval: 0.001 } }
+          - { name: f100k_y, description: 100kHz Y 성분, config: { kind: con, min: -2, max: 2, interval: 0.001 } }
+run:
+  build: Dockerfile
+  port: 8080
+  protocol: http-json
+  timeout_seconds: 30
+examples:
+  - input: examples/cycle-0873.input.json
+domain:
+  role: preprocessing

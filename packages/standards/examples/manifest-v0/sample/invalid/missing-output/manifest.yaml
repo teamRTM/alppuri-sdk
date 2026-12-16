@@ -1,0 +1,30 @@
+manifest_version: "0"
+id: prop-predictor
+kind: model
+version: 0.3.1
+owner: demolab
+license: LicenseRef-demolab-eval
+description: 와전류 대표값으로 소재 기계적 물성 4종을 예측한다
+interface:
+  input:
+    description: 주파수별 와전류 대표값과 측정 온도
+    fields:
+      - name: rep_values
+        description: 주파수별 X/Y 대표값
+        fields:
+          - { name: f100k_x, description: 100kHz X 성분, config: { kind: con, min: -2, max: 2, interval: 0.001 } }
+          - { name: f100k_y, description: 100kHz Y 성분, config: { kind: con, min: -2, max: 2, interval: 0.001 } }
+      - { name: temperature_c, description: 측정 온도(℃), config: { kind: con, min: -10, max: 80, interval: 0.1 } }
+run:
+  build: Dockerfile
+  port: 8080
+  protocol: http-json
+  timeout_seconds: 30
+examples:
+  - input: examples/coil-078.input.json
+    expect: examples/coil-078.output.json
+    tolerance: 0.05
+extra:
+  product_level: L1
+  retrain: "full(주기 파괴시험) + adapt(현장 이설, 센서 교체)"
+  variant: { material: SPCC-1.2t, site: edge-01 }
