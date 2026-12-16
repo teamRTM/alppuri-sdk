@@ -12,6 +12,6 @@ LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 WORKDIR /work
 COPY --from=build /out /app
 COPY --from=build /src/packages/standards/examples/manifest-v1/sample /examples
-COPY LICENSE /app/LICENSE
+COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 USER node
 ENTRYPOINT ["node", "/app/bin/alppuri-validate.js"]

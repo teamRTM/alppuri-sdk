@@ -62,7 +62,7 @@ pnpm validate ./my-model
 | [`packages/attestation-core`](packages/attestation-core) | 폴더 해시와 검사 보고서 형식 | AGPL-3.0-only |
 | [`packages/standards`](packages/standards) | 표준 스키마, 규칙, 코드 목록, 예제 | Apache-2.0 |
 
-따로 표시하지 않은 나머지 파일은 AGPL-3.0-only 입니다.
+따로 표시하지 않은 나머지 파일은 AGPL-3.0-only 입니다. 제3자 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.
 
 ## 테스트
 
