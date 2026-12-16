@@ -1,8 +1,33 @@
+<div align="center">
+
+<img src="assets/logo.svg" alt="알뿌리 로고" width="180">
+
 # 알뿌리 SDK
 
-뿌리산업 AI 산출물(모델, 데이터셋, 함수, 묶음)이 알뿌리 표준의 선언 형식에 맞는지 **내 PC 에서 미리 검사하는 도구**입니다.
-산출물 폴더의 `manifest.yaml` 과 파일을 읽어 항목별로 통과와 실패를 알려 줍니다. GPU 와 네트워크는 필요 없습니다.
+**뿌리산업 AI 산출물, 올리기 전에 내 PC 에서 먼저 검사하세요.**
 
+[![ci](https://github.com/teamRTM/alppuri-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/teamRTM/alppuri-sdk/actions/workflows/ci.yml)
+
+[![version](assets/badges/version.svg)](VERSION) [![tests](assets/badges/tests.svg)](#테스트) [![coverage](assets/badges/coverage.svg)](#테스트) [![standard](assets/badges/standard.svg)](packages/standards/standard/0.1) [![license](assets/badges/license.svg)](LICENSE)
+
+[컨테이너로 쓰기](#컨테이너로-쓰기) | [Node.js 로 쓰기](#nodejs-로-쓰기) | [내 산출물 준비하기](#내-산출물-준비하기) | [테스트](#테스트)
+
+</div>
+
+---
+
+모델, 데이터셋, 함수, 묶음이 알뿌리 표준의 선언 형식에 맞는지 검사합니다. 산출물 폴더의 `manifest.yaml` 과 파일을 읽어
+항목별로 통과와 실패를 알려 줍니다. GPU 와 네트워크는 필요 없습니다.
+
+```mermaid
+flowchart LR
+  A["산출물 폴더<br/>manifest.yaml + 파일"] --> B["alppuri-validate"]
+  B --> C["통과<br/>exit 0"]
+  B --> D["고칠 곳 안내<br/>exit 1"]
+  D -->|고친 뒤 다시| A
+```
+
+> [!NOTE]
 > v0.1 초기 공개판입니다. 표준이 아직 초안(draft)이라 형식이 바뀔 수 있습니다.
 
 ## 컨테이너로 쓰기
@@ -66,10 +91,21 @@ pnpm validate ./my-model
 
 ## 테스트
 
+<!-- status:start -->
+| 패키지 | 통과한 테스트 | lines | statements | functions | branches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `validator` | 612 | 99% | 99% | 99% | 94% |
+| `standards` | 426 | 99% | 99% | 100% | 97% |
+| `attestation-core` | 130 | 99% | 99% | 100% | 97% |
+| **전체** | **1,168** | **99%** | **99%** | **99%** | **95%** |
+<!-- status:end -->
+
 ```bash
-pnpm test
+pnpm test      # 테스트와 커버리지
+pnpm status    # 위 표와 배지를 방금 결과로 갱신
 ```
 
 `main` 에 push 할 때와 pull request 마다 GitHub Actions 가 테스트, 커버리지 측정, 컨테이너 빌드를 실행합니다.
+위 표와 배지가 실제 결과와 다르면 실패합니다. 커버리지는 소수점 아래를 버린 값입니다.
 
 `packages/` 는 알뿌리 본 개발 저장소에서 내보낸 사본입니다. 이곳에서 직접 고친 내용은 다음 내보내기 때 덮어써지므로, 고칠 점은 issue 로 알려 주세요.

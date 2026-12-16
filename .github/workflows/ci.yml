@@ -21,6 +21,8 @@ jobs:
           set -o pipefail
           pnpm test 2>&1 | tee test.log
           { echo '## 테스트와 커버리지'; echo '```'; tail -n 16 test.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: README 의 수치가 실제 결과와 같은지 확인
+        run: pnpm status --check
       - uses: actions/upload-artifact@v4
         with:
           name: coverage

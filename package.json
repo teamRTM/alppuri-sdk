@@ -9,6 +9,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "vitest run --coverage",
+    "status": "tsx scripts/status.ts",
     "validate": "node packages/validator/bin/alppuri-validate.js"
   },
   "devDependencies": {

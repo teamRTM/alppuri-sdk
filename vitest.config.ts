@@ -20,6 +20,8 @@ export default defineConfig({
   test: {
     include: ['packages/**/*.test.ts'],
     exclude: ['**/node_modules/**', '**/dist/**'],
+    reporters: ['default', 'json'],
+    outputFile: { json: 'coverage/tests.json' },
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'json-summary', 'html'],
